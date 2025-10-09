@@ -1,0 +1,98 @@
+{
+  "personalInfo": {
+    "name": "Huynh Tan Cuong",
+    "title": "Web Developer",
+    "avatar": "./images/my-avatar.png",
+    "phone": "0968453367",
+    "email": "ht.cuong2501@gmail.com",
+    "birthday": "December 27, 1996",
+    "location": "Ho Chi Minh City, VietNam",
+    "locationUrl": "",
+    "socialLinks": [
+      {
+        "platform": "Linkedin",
+        "url": "https://www.linkedin.com/in/huynhtancuong/",
+        "icon": "linkedin"
+      }
+    ]
+  },
+  "summary": "With more 5 years of experience in application development. I am interested in working as part of a diverse and dynamic technical team developing engaging web experiences using cutting-edge technologies; and am passionate about bringing my skills, creativity, experience, work ethic, and thirst for learning to new challenges and opportunities.",
+  "services": [
+    {
+      "icon": "code-slash",
+      "title": "Clean Code Architecture",
+      "description": "Writing maintainable, well-structured code with proper naming conventions and component organization that scales effortlessly."
+    },
+    {
+      "icon": "rocket",
+      "title": "Performance Optimization",
+      "description": "Demonstrating expertise in lazy loading, code splitting, and Core Web Vitals to deliver lightning-fast user experiences."
+    },
+    {
+      "icon": "color-palette",
+      "title": "Pixel-Perfect Responsive Design",
+      "description": "Crafting flawless interfaces that adapt seamlessly across all devices with attention to accessibility and modern CSS techniques."
+    }
+  ],
+  "educations": [
+    {
+      "title": "University of Information Technology, Ho Chi Minh City",
+      "period": "2014 - 2019",
+      "description": "Bachelor of Information System"
+    }
+  ],
+  "experiences": [
+    {
+      "company": "Viettel",
+      "period": "2023",
+      "position": "Front-end developer",
+      "description": "Design and development of web applications for the Viettel company."
+    }
+  ],
+  "projects": [
+    {
+      "id": 1,
+      "title": "Project 1",
+      "category": "Category 1",
+      "image": "project1.jpg",
+      "link": "https://example.com/project1",
+      "description": "Description of Project 1"
+    },
+    {
+      "id": 2,
+      "title": "Project 2",
+      "category": "Category 2",
+      "image": "project2.jpg",
+      "link": "https://example.com/project2",
+      "description": "Description of Project 2"
+    }
+  ],
+  "skills": [
+    {
+      "name": "HTML",
+      "level": "Advanced"
+    },
+    {
+      "name": "CSS",
+      "level": "Advanced"
+    },
+    {
+      "name": "JavaScript",
+      "level": "Intermediate"
+    },
+    {
+      "name": "Angular",
+      "level": "Intermediate"
+    }
+  ],
+  "languages": [
+    {
+      "name": "English",
+      "level": "Intermediate"
+    },
+    {
+      "name": "Vietnamese",
+      "level": "Native"
+    }
+  ]
+}

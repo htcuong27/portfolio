@@ -1,0 +1,83 @@
+@use 'variables';
+
+main {
+  margin: 15px 12px;
+  margin-bottom: 75px;
+  min-width: 259px;
+
+  .article {
+    background: var(--eerie-black-2);
+    border: 1px solid var(--jet);
+    border-radius: 20px;
+    padding: 15px;
+    box-shadow: var(--shadow-1);
+    z-index: 1;
+
+    &.active {
+      display: block;
+      animation: fade 0.5s ease backwards;
+    }
+    &-title {
+      margin-bottom: 15px;
+      position: relative;
+      padding-bottom: 7px;
+      &::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 30px;
+        height: 3px;
+        background: var(--text-gradient-yellow);
+        border-radius: 3px;
+      }
+    }
+  }
+}
+
+@media (min-width: variables.$mobile) {
+  main {
+    margin: 60px 28px 100px;
+    --fs-2: 32px;
+    .article {
+      margin-inline: auto;
+      padding: 30px;
+      &-title {
+        font-weight: 600;
+      }
+    }
+  }
+}
+
+@media (min-width: variables.$tablet) {
+  main {
+    margin-bottom: 60px;
+    max-width: 1200px;
+    margin-inline: auto;
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    gap: 25px;
+    .main-content {
+      position: relative;
+      margin: auto;
+    }
+  }
+}
+
+// @media (min-width: 580px) {
+//   main {
+//     .main-content {
+//       padding: 25px 15px;
+//     }
+//   }
+// }
+
+@keyframes fade {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}

@@ -1,0 +1,80 @@
+@if (personalInfo()) {
+  <aside class="sidebar" [class.active]="isOpen()">
+    <div class="sidebar-info">
+      <figure class="avatar-box">
+        <img [src]="personalInfo()?.avatar || ''" [alt]="personalInfo()?.name || ''" width="80" />
+      </figure>
+
+      <div class="info-content">
+        <h1 class="name" title="Richard hanrick">{{ personalInfo()?.name || '' }}</h1>
+        <p class="title">{{ personalInfo()?.title }}</p>
+      </div>
+
+      <button class="info_more-btn" (click)="toggleSidebar()">
+        <span>Show Contacts</span>
+        <ion-icon name="chevron-down"></ion-icon>
+      </button>
+    </div>
+
+    <div class="sidebar-info_more">
+      <div class="separator"></div>
+      <ul class="contacts-list">
+        <li class="contact-item">
+          <div class="icon-box">
+            <ion-icon name="mail-outline"></ion-icon>
+          </div>
+          <div class="contact-info">
+            <p class="contact-title">Email</p>
+            <a [href]="'mailto:' + personalInfo()?.email" class="contact-link">{{
+              personalInfo()?.email
+            }}</a>
+          </div>
+        </li>
+
+        <li class="contact-item">
+          <div class="icon-box">
+            <ion-icon name="phone-portrait-outline"></ion-icon>
+          </div>
+          <div class="contact-info">
+            <p class="contact-title">Phone</p>
+            <a [href]="'tel:' + personalInfo()?.phone" class="contact-link">{{
+              personalInfo()?.phone
+            }}</a>
+          </div>
+        </li>
+
+        <li class="contact-item">
+          <div class="icon-box">
+            <ion-icon name="calendar-outline"></ion-icon>
+          </div>
+          <div class="contact-info">
+            <p class="contact-title">Birthday</p>
+            <time>{{ personalInfo()?.birthday }}</time>
+          </div>
+        </li>
+
+        <li class="contact-item">
+          <div class="icon-box">
+            <ion-icon name="location-outline"></ion-icon>
+          </div>
+          <div class="contact-info">
+            <p class="contact-title">Location</p>
+            <address>{{ personalInfo()?.location }}</address>
+          </div>
+        </li>
+      </ul>
+      <div class="separator"></div>
+      <ul class="social-list">
+        @if (personalInfo()?.socialLinks && (personalInfo()?.socialLinks)!.length > 0) {
+          @for (social of personalInfo()!.socialLinks; track $index) {
+            <li class="social-item">
+              <a [href]="social.url" class="social-link">
+                <ion-icon [name]="'logo-' + social.platform.toLowerCase()"></ion-icon>
+              </a>
+            </li>
+          }
+        }
+      </ul>
+    </div>
+  </aside>
+}

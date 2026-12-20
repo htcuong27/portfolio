@@ -1,59 +1,46 @@
-# Porfolio
+# Huynh Tan Cuong — Portfolio
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.3.
+Personal developer portfolio built with **Angular 20** (standalone components, Signals, `ChangeDetectionStrategy.OnPush`, lazy-loaded routes) and designed as a dual-theme **Kinetic Architectural Monograph** (`Obsidian Foundry` dark / `Swiss Archival Vellum` light).
 
-## Development server
+All profile, career, project, skill, service, and language data is loaded dynamically from [`public/data.json`](public/data.json).
 
-To start a local development server, run:
+## Key Features
 
-```bash
-ng serve
-```
+- **Dual-Theme Engine (`ThemeService`)**: Seamless switching between dark (`Obsidian Foundry`) and light (`Swiss Archival Vellum`) using the native **View Transitions API**, `localStorage` persistence (`htc-theme`), `prefers-reduced-motion` support, and a zero-FOUC bootstrap script in [`src/index.html`](src/index.html).
+- **Architectural Shell & Masthead**: Sticky frosted masthead with chapter links, dynamic shipped-project count, live Ho Chi Minh City time (`Asia/Ho_Chi_Minh`, `tabular-nums`), and a floating bottom dock on mobile (`env(safe-area-inset-bottom)`).
+- **Studio Identity Rail**: Responsive profile rail with 1-click **Copy Email** feedback and client-side **vCard (`.vcf`)** download generated from `public/data.json`.
+- **Native `<dialog>` Command Palette (`⌘K` / `Ctrl+K`)**: Keyboard-navigable search across routes, all 9 production projects, all 12 core skills, and quick actions (theme switch, copy email, download `.vcf`, open LinkedIn).
+- **Overview (`/about`)**: Editorial hero combining `Plus Jakarta Sans` and `Instrument Serif` italic, dynamic engineering footprint strip, interactive **Featured Systems Stage** (6 curated systems with deep-links to `/resume`), asymmetric **Architectural Discipline Ledger** with geometric SVGs, and interactive stack/language matrix.
+- **Archive & Resume (`/resume`)**: Keyword search, organization selector (`.arch-select` with progressive enhancement via `appearance: base-select`), technology filter pills with project counts, URL query-param deep-linking (`?project=`, `?tech=`), expandable 9-project specifications across 3 companies, interactive core-skill cross-filtering, deduplicated soft skills, education, and languages.
+- **Dispatch (`/contact`)**: Direct contact actions with copy-to-clipboard, theme-aware embedded Ho Chi Minh City map, accessible reactive composer (`aria-invalid`, `aria-describedby`, focus routing), live **Dispatch Envelope Preview**, and **Dispatch Ready** handoff with pre-filled `mailto:` link and copyable brief.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Documentation
 
-## Code scaffolding
+- [`DESIGN.md`](DESIGN.md) — Single source of truth for the **Kinetic Architectural Monograph** design system, dual-theme tokens, typography, and global primitives.
+- [`PRODUCT.md`](PRODUCT.md) — Product context, audience, real content boundaries, capabilities, and constraints.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Tech Stack
 
-```bash
-ng generate component component-name
-```
+- **Framework:** Angular 20.3 (`@angular/core`, `@angular/router`, `@angular/forms`, `@angular/cdk/layout`)
+- **Styling:** SCSS design tokens & shared primitives (`src/app/theme/`, `src/styles.scss`)
+- **Typography:** `Instrument Serif`, `Plus Jakarta Sans`, `JetBrains Mono` (Google Fonts)
+- **Icons:** Ionicons 7.1 & inline geometric SVGs
+- **Testing:** Jasmine + Karma (`ChromeHeadless`)
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+## Getting Started
 
 ```bash
-ng test
+# Install dependencies
+npm install
+
+# Start local dev server at http://localhost:4200/
+npm start
+
+# Production build (outputs to dist/)
+npm run build
+
+# Run unit tests
+npx ng test --watch=false --browsers=ChromeHeadless
 ```
 
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+> **Note:** The internal package name in `package.json` and `angular.json` remains `"porfolio"` to avoid changing existing build output paths.

@@ -1,10 +1,18 @@
+:host {
+  display: block;
+  height: 61px;
+}
+
 .masthead {
-  position: sticky;
+  position: fixed;
   top: 0;
+  inset-inline: 0;
   z-index: var(--z-nav);
   background: var(--surface-glass);
+  -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border-subtle);
+  isolation: isolate;
 }
 
 .masthead__inner {
@@ -146,6 +154,7 @@
   inset: auto var(--space-3) max(12px, env(safe-area-inset-bottom, 0px));
   z-index: var(--z-nav);
   background: var(--surface-glass);
+  -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-xl);

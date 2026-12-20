@@ -1,80 +1,99 @@
-@if (personalInfo()) {
-  <aside class="sidebar" [class.active]="isOpen()">
-    <div class="sidebar-info">
-      <figure class="avatar-box">
-        <img [src]="personalInfo()?.avatar || ''" [alt]="personalInfo()?.name || ''" width="80" />
-      </figure>
+@if (personalInfo().name) {
+  <aside
+    class="identity-rail"
+    [class.is-open]="isOpen()"
+    aria-label="Studio profile and contact ledger"
+  >
+    <app-sidebar-header
+      [personalInfo]="personalInfo()"
+      [currentCompany]="currentExperience()?.company ?? ''"
+      [currentPeriod]="currentExperience()?.period ?? ''"
+      [isDesktop]="isDesktop()"
+      [isOpen]="isOpen()"
+      (toggleContacts)="toggleSidebar()"
+    />
 
-      <div class="info-content">
-        <h1 class="name" title="Richard hanrick">{{ personalInfo()?.name || '' }}</h1>
-        <p class="title">{{ personalInfo()?.title }}</p>
-      </div>
+    <div
+      class="rail-collapse"
+      id="sidebar-contacts"
+      [attr.aria-hidden]="!isDesktop() && !isOpen() ? 'true' : null"
+      [attr.inert]="!isDesktop() && !isOpen() ? '' : null"
+    >
+      <div class="rail-collapse__inner">
+        <div class="quick-actions">
+          <button
+            type="button"
+            class="arch-btn quick-btn"
+            [class.is-copied]="emailCopied()"
+            aria-live="polite"
+            (click)="onCopyEmail()"
+          >
+            @if (emailCopied()) {
+              <svg class="btn-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path
+                  d="M3.5 8.5L6.5 11.5L12.5 4.5"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span>Copied</span>
+            } @else {
+              <svg class="btn-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect
+                  x="5.25"
+                  y="5.25"
+                  width="8"
+                  height="8"
+                  rx="1.5"
+                  stroke="currentColor"
+                  stroke-width="1.4"
+                />
+                <path
+                  d="M10.75 5.25V3.75A1 1 0 0 0 9.75 2.75H3.75A1 1 0 0 0 2.75 3.75V9.75A1 1 0 0 0 3.75 10.75H5.25"
+                  stroke="currentColor"
+                  stroke-width="1.4"
+                />
+              </svg>
+              <span>Copy Email</span>
+            }
+          </button>
 
-      <button class="info_more-btn" (click)="toggleSidebar()">
-        <span>Show Contacts</span>
-        <ion-icon name="chevron-down"></ion-icon>
-      </button>
-    </div>
+          <button
+            type="button"
+            class="arch-btn arch-btn--ghost quick-btn"
+            (click)="onDownloadVCard()"
+          >
+            <svg class="btn-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path
+                d="M8 2.75V10.25M8 10.25L5 7.25M8 10.25L11 7.25M3 13H13"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span>vCard (.vcf)</span>
+          </button>
+        </div>
 
-    <div class="sidebar-info_more">
-      <div class="separator"></div>
-      <ul class="contacts-list">
-        <li class="contact-item">
-          <div class="icon-box">
-            <ion-icon name="mail-outline"></ion-icon>
-          </div>
-          <div class="contact-info">
-            <p class="contact-title">Email</p>
-            <a [href]="'mailto:' + personalInfo()?.email" class="contact-link">{{
-              personalInfo()?.email
-            }}</a>
-          </div>
-        </li>
-
-        <li class="contact-item">
-          <div class="icon-box">
-            <ion-icon name="phone-portrait-outline"></ion-icon>
-          </div>
-          <div class="contact-info">
-            <p class="contact-title">Phone</p>
-            <a [href]="'tel:' + personalInfo()?.phone" class="contact-link">{{
-              personalInfo()?.phone
-            }}</a>
-          </div>
-        </li>
-
-        <li class="contact-item">
-          <div class="icon-box">
-            <ion-icon name="calendar-outline"></ion-icon>
-          </div>
-          <div class="contact-info">
-            <p class="contact-title">Birthday</p>
-            <time>{{ personalInfo()?.birthday }}</time>
-          </div>
-        </li>
-
-        <li class="contact-item">
-          <div class="icon-box">
-            <ion-icon name="location-outline"></ion-icon>
-          </div>
-          <div class="contact-info">
-            <p class="contact-title">Location</p>
-            <address>{{ personalInfo()?.location }}</address>
-          </div>
-        </li>
-      </ul>
-      <div class="separator"></div>
-      <ul class="social-list">
-        @if (personalInfo()?.socialLinks && (personalInfo()?.socialLinks)!.length > 0) {
-          @for (social of personalInfo()!.socialLinks; track $index) {
-            <li class="social-item">
-              <a [href]="social.url" class="social-link">
-                <ion-icon [name]="'logo-' + social.platform.toLowerCase()"></ion-icon>
-              </a>
-            </li>
+        <ul class="contacts-ledger">
+          @for (contact of contacts(); track contact.label) {
+            <app-contact-item
+              [label]="contact.label"
+              [value]="contact.value"
+              [href]="contact.href"
+              [type]="contact.type"
+              [mono]="contact.mono ?? false"
+            />
           }
-        }
-      </ul>
+        </ul>
+
+        <div class="social-block">
+          <app-social-links [links]="personalInfo().socialLinks" />
+        </div>
+      </div>
     </div>
   </aside>
 }

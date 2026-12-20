@@ -1,83 +1,121 @@
-@use 'variables';
+.monograph-shell {
+  width: 100%;
+  max-width: 1360px;
+  min-height: calc(100dvh - 61px);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
 
-main {
-  margin: 15px 12px;
-  margin-bottom: 75px;
-  min-width: 259px;
+.monograph-rail {
+  border-bottom: 1px solid var(--border-subtle);
+}
 
-  .article {
-    background: var(--eerie-black-2);
-    border: 1px solid var(--jet);
-    border-radius: 20px;
-    padding: 15px;
-    box-shadow: var(--shadow-1);
-    z-index: 1;
+.monograph-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
 
-    &.active {
-      display: block;
-      animation: fade 0.5s ease backwards;
-    }
-    &-title {
-      margin-bottom: 15px;
-      position: relative;
-      padding-bottom: 7px;
-      &::after {
-        content: '';
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        width: 30px;
-        height: 3px;
-        background: var(--text-gradient-yellow);
-        border-radius: 3px;
-      }
-    }
+.editorial-stage {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-6) var(--space-4);
+
+  &:focus {
+    outline: none;
   }
 }
 
-@media (min-width: variables.$mobile) {
-  main {
-    margin: 60px 28px 100px;
-    --fs-2: 32px;
-    .article {
-      margin-inline: auto;
-      padding: 30px;
-      &-title {
-        font-weight: 600;
-      }
-    }
+.monograph-colophon {
+  border-top: 1px solid var(--border-subtle);
+  padding: var(--space-5) var(--space-4) calc(88px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+
+.colophon-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.colophon-owner {
+  color: var(--text-strong);
+  font-weight: var(--fw-semibold);
+}
+
+.colophon-sep {
+  color: var(--border-strong);
+}
+
+.colophon-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.colophon-link {
+  color: var(--text-secondary);
+  transition: color var(--motion-fast);
+
+  &:hover {
+    color: var(--accent-primary);
   }
 }
 
-@media (min-width: variables.$tablet) {
-  main {
-    margin-bottom: 60px;
-    max-width: 1200px;
-    margin-inline: auto;
-    display: flex;
-    justify-content: center;
-    align-items: stretch;
-    gap: 25px;
-    .main-content {
-      position: relative;
-      margin: auto;
-    }
+.colophon-cmd {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  transition: color var(--motion-fast);
+
+  &:hover {
+    color: var(--text-strong);
   }
 }
 
-// @media (min-width: 580px) {
-//   main {
-//     .main-content {
-//       padding: 25px 15px;
-//     }
-//   }
-// }
-
-@keyframes fade {
-  0% {
-    opacity: 0;
+@media (min-width: 768px) {
+  .editorial-stage {
+    padding: var(--space-7) var(--space-6);
   }
-  100% {
-    opacity: 1;
+
+  .monograph-colophon {
+    padding: var(--space-5) var(--space-6);
+  }
+}
+
+@media (min-width: 1080px) {
+  .monograph-shell {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+
+  .monograph-rail {
+    border-bottom: none;
+    border-right: 1px solid var(--border-subtle);
+    background: var(--surface-panel);
+  }
+
+  .editorial-stage {
+    padding: var(--space-8) clamp(32px, 3.8vw, 52px);
+  }
+
+  .monograph-colophon {
+    padding: var(--space-5) clamp(32px, 3.8vw, 52px);
+  }
+}
+
+@media (min-width: 1360px) {
+  .monograph-shell {
+    border-inline: 1px solid var(--border-subtle);
   }
 }

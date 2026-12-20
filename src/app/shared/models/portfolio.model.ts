@@ -36,24 +36,22 @@ export interface EducationItem {
 }
 
 export interface ExperienceItem {
-  title: string;
   company: string;
   period: string;
-  description: string;
+  position: string;
+  projects: Project[];
 }
 
 export interface Skill {
-  name: string;
-  percentage: number;
+  core: string[];
+  soft: string[];
 }
 
 export interface Project {
-  id: number;
   title: string;
-  category: string;
-  image: string;
-  link: string;
-  description: string;
+  responsibilities: string[];
+  techs: string[];
+  achievements: string[];
 }
 
 export interface BlogPost {
@@ -66,6 +64,11 @@ export interface BlogPost {
   content: string;
 }
 
+export interface Language {
+  name: string;
+  level: string;
+}
+
 export interface Portfolio {
   personalInfo: PersonalInfo;
   summary: string;
@@ -73,7 +76,7 @@ export interface Portfolio {
   testimonials: Testimonial[];
   educations: EducationItem[];
   experiences: ExperienceItem[];
-  skills: Skill[];
-  projects: Project[];
+  skills: Skill;
+  languages: Language[];
   blogPosts: BlogPost[];
 }

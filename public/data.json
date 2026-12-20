@@ -2,7 +2,7 @@
   "personalInfo": {
     "name": "Huynh Tan Cuong",
     "title": "Web Developer",
-    "avatar": "./images/my-avatar.png",
+    "avatar": "./images/my-avatar.webp",
     "phone": "0968453367",
     "email": "ht.cuong2501@gmail.com",
     "birthday": "December 27, 1996",
@@ -43,48 +43,198 @@
   ],
   "experiences": [
     {
-      "company": "Viettel",
-      "period": "2023",
-      "position": "Front-end developer",
-      "description": "Design and development of web applications for the Viettel company."
+      "company": "Shinda Technology",
+      "period": "07/2024 - Now",
+      "position": "Software Developer",
+      "projects": [
+        {
+          "title": "GMM",
+          "responsibilities": [
+            "Developed features to manage merchants, modules, and messages",
+            "Implemented backend APIs to support these features"
+          ],
+          "techs": ["Angular", "Typescript", "RxJS", ".NET", "SQL Server"],
+          "achievements": [
+            "Full-stack development of key features across frontend and backend",
+            "Implemented Excel export in backend for reporting",
+            "Built reusable UI components and scalable APIs"
+          ]
+        },
+        {
+          "title": "PxMart",
+          "responsibilities": [
+            "Developed features to manage orders, invoices, inventory, promotions, and memberships",
+            "Fixed bugs"
+          ],
+          "techs": ["Angular", "Typescript", "RxJS", ".NET", "SQL Server"],
+          "achievements": [
+            "Gained experience in building scalable retail systems",
+            "Improved skills in large-scale data processing and integration"
+          ]
+        },
+        {
+          "title": "MGO",
+          "responsibilities": [
+            "Developed payment system features: transaction processing, order/payment management, OTP verification, and payment link handling",
+            "Built trading system: financial transactions, import/export order processing, and automation",
+            "Created Admin Dashboard (Angular) and Checkout Counter for end users",
+            "Implemented batch processing and integrated with external systems"
+          ],
+          "techs": ["Angular", "Typescript", "RxJS", ".NET", "SQL Server"],
+          "achievements": [
+            "Gained solid understanding of financial transaction and payment flows",
+            "Wrote clean, reusable code across frontend and backend",
+            "Experienced in system integration"
+          ]
+        },
+        {
+          "title": "SeeTheFuture",
+          "responsibilities": [
+            "Enabled login via QR code scanning",
+            "Restricted image uploads for student eye exams to logged-in users",
+            "Allowed non-logged-in users to view basic details",
+            "Developed a form for user data entry",
+            "Managed client-submitted eye examination images and ensured proper categorization"
+          ],
+          "techs": ["Angular", "Typescript", "RxJS", "Tailwind", "Nebular"],
+          "achievements": [
+            "Understood the implementation of eye examination flows",
+            "Gained experience with projects related to form-based eye examination",
+            "Delivered features effectively within limited time"
+          ]
+        },
+        {
+          "title": "TCB-AM",
+          "responsibilities": [
+            "Strengthened web application security by mitigating XSS risks using Nonce and CSP (Content Security Policy)"
+          ],
+          "techs": ["Angular", "CSS", "Javascript"],
+          "achievements": [
+            "Experience implementing security on frontend applications"
+          ]
+        },
+        {
+          "title": "Message Center",
+          "responsibilities": [
+            "Developed key features to enhance user experience and functionality",
+            "Created an admin template page to streamline backend management",
+            "Identified and fixed critical bugs to improve application stability"
+          ],
+          "techs": ["Angular", "Typescript", "GrapeJS", "RxJS", "Nebular", "Tailwind"],
+          "achievements": [
+            "Gained expertise in GrapeJS and successfully implemented an HTML editor to enhance content management"
+          ]
+        }
+      ]
+    },
+    {
+      "company": "Zalo",
+      "period": "09/2021 - 02/2023",
+      "position": "Front-end Developer",
+      "projects": [
+        {
+          "title": "Home & Car",
+          "responsibilities": [
+            "Developing features for project",
+            "Maintained optimal performance, stability, and bug-free operation for project",
+            "Develop support tools for the operator department of project",
+            "Develop landing pages according to customer requirements",
+            "Optimize performance and clean code for project"
+          ],
+          "techs": [
+            "Angular",
+            "ReactJS",
+            "Redux",
+            "Pug",
+            "Model-Viewer",
+            "Typescript",
+            "Javascript",
+            "Jest"
+          ],
+          "achievements": [
+            "Understand the implementation process of a product",
+            "Write clear, clean, and reusable code",
+            "Experience with the 3D model (GLTF/ GLB)",
+            "Learn how to divide work and ensure good time management",
+            "Experience projects related to real estate and vehicles",
+            "Experience project with ReactJS"
+          ]
+        }
+      ]
+    },
+    {
+      "company": "Hitachi Vantara",
+      "period": "05/2019 - 08/2021",
+      "position": "Software Developer",
+      "projects": [
+        {
+          "title": "Zonar Self-Service",
+          "responsibilities": [
+            "Develop the management application"
+          ],
+          "techs": [
+            "Angular",
+            "NgRx",
+            "TypeScript",
+            "Jasmine",
+            "RxJS"
+          ],
+          "achievements": [
+            "Experience Implementing management features",
+            "Experience working with the designer",
+            "Experience working with RxJS"
+          ]
+        },
+        {
+          "title": "MVS",
+          "responsibilities": [
+            "Developed an analysis and tracking system for monitoring people in public spaces",
+            "Maintained and optimized system performance to ensure reliability"
+          ],
+          "techs": [
+            "Angular",
+            "TypeScript",
+            "Jasmine",
+            "Javascript",
+            "RxJS"
+          ],
+          "achievements": [
+            "Developed a strong understanding of Angular and front-end architecture",
+            "Gained hands-on experience with Agile and Scrum in a professional setting",
+            "Communicated directly with customers via BSE, ensuring alignment with project requirements",
+            "Enhanced proficiency in RxJS for reactive programming",
+            "Strengthened expertise in unit testing using Jasmine"
+          ]
+        }
+      ]
     }
   ],
-  "projects": [
-    {
-      "id": 1,
-      "title": "Project 1",
-      "category": "Category 1",
-      "image": "project1.jpg",
-      "link": "https://example.com/project1",
-      "description": "Description of Project 1"
-    },
-    {
-      "id": 2,
-      "title": "Project 2",
-      "category": "Category 2",
-      "image": "project2.jpg",
-      "link": "https://example.com/project2",
-      "description": "Description of Project 2"
-    }
-  ],
-  "skills": [
-    {
-      "name": "HTML",
-      "level": "Advanced"
-    },
-    {
-      "name": "CSS",
-      "level": "Advanced"
-    },
-    {
-      "name": "JavaScript",
-      "level": "Intermediate"
-    },
-    {
-      "name": "Angular",
-      "level": "Intermediate"
-    }
-  ],
+  "skills": {
+    "core": [
+      "Angular",
+      "ReactJS",
+      "TypeScript",
+      "JavaScript",
+      "RxJS",
+      "ASP.NET",
+      "SQL",
+      "Docker",
+      "CI/CD",
+      "Git",
+      "Claude",
+      "Model-Viewer"
+    ],
+    "soft": [
+      "Flexibility",
+      "Resilience",
+      "Attention to Detail",
+      "Critical Thinking",
+      "Communication",
+      "Collaboration",
+      "Problem-Solving",
+      "Problem-Solving & Analytical Thinking"
+    ]
+  },
   "languages": [
     {
       "name": "English",

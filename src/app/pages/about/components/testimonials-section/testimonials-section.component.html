@@ -1,0 +1,34 @@
+<section class="testimonials" aria-labelledby="testimonials-heading">
+  <h2 id="testimonials-heading" class="testimonials-title">Testimonials</h2>
+  <ul class="testimonials-list has-scrollbar">
+    @for (testimonial of testimonials(); track testimonial.name; let i = $index) {
+      <li class="testimonials-item" [class.active]="i === currentIndex()">
+        <app-testimonial-card
+          [testimonial]="testimonial"
+          [active]="i === currentIndex()"
+        />
+      </li>
+    }
+  </ul>
+
+  @if (testimonials().length > 1) {
+    <div class="testimonials-modal-container">
+      <button
+        type="button"
+        class="testimonials-modal-prev-btn"
+        aria-label="Previous testimonial"
+        (click)="prev()"
+      >
+        <ion-icon name="chevron-back-outline" aria-hidden="true"></ion-icon>
+      </button>
+      <button
+        type="button"
+        class="testimonials-modal-next-btn"
+        aria-label="Next testimonial"
+        (click)="next()"
+      >
+        <ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+      </button>
+    </div>
+  }
+</section>

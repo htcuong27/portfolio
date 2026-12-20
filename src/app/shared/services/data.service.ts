@@ -1,100 +1,90 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
-import { tap } from 'rxjs';
-import { PersonalInfo, Portfolio, Service, Testimonial } from '../models/portfolio.model';
+import { Observable, shareReplay, tap } from 'rxjs';
+import {
+  EducationItem,
+  ExperienceItem,
+  Language,
+  PersonalInfo,
+  Portfolio,
+  Service,
+  Skill,
+  Testimonial,
+} from '../models/portfolio.model';
+
+const EMPTY_PORTFOLIO: Portfolio = {
+  personalInfo: {
+    name: '',
+    title: '',
+    avatar: '',
+    phone: '',
+    email: '',
+    birthday: '',
+    location: '',
+    socialLinks: [],
+  },
+  summary: '',
+  services: [],
+  testimonials: [],
+  educations: [],
+  experiences: [],
+  skills: {
+    core: [],
+    soft: [],
+  },
+  languages: [],
+  blogPosts: [],
+};
 
 @Injectable({
   providedIn: 'root',
 })
 export class DataService {
-  private http = inject(HttpClient);
+  private readonly http = inject(HttpClient);
+  private readonly _data = signal<Portfolio>(EMPTY_PORTFOLIO);
+  private dataRequest$: Observable<Portfolio> | null = null;
 
-  data = signal<Portfolio>({
-    personalInfo: {
-      name: '',
-      title: '',
-      avatar: '',
-      phone: '',
-      email: '',
-      birthday: '',
-      location: '',
-      socialLinks: [],
-    },
-    summary: '',
-    services: [],
-    testimonials: [],
-    educations: [],
-    experiences: [],
-    skills: [],
-    projects: [],
-    blogPosts: [],
-  });
+  readonly data = this._data.asReadonly();
 
-  // load data once
-  loadData() {
-    return this.http.get<any[]>(`data.json?v=${new Date().getTime()}`).pipe(
-      tap({
-        next: (data: any) => {
-          this.data.set(data);
-        },
-      }),
-    );
+  loadData(): Observable<Portfolio> {
+    if (!this.dataRequest$) {
+      this.dataRequest$ = this.http.get<Portfolio>('data.json').pipe(
+        tap((portfolio) => this._data.set(portfolio)),
+        shareReplay({ bufferSize: 1, refCount: false }),
+      );
+    }
+    return this.dataRequest$;
   }
 
-
-  // getSummary(): Observable<string> {
-  //   return of(this.summary);
-  // }
-
-  getPersonalInfo(): PersonalInfo | null {
-    return this.data().personalInfo;
+  getPersonalInfo(): PersonalInfo {
+    return this._data().personalInfo;
   }
 
   getServices(): Service[] {
-    return this.data().services;
+    return this._data().services;
   }
 
   getTestimonials(): Testimonial[] {
-    return this.data().testimonials;
+    return this._data().testimonials;
   }
 
   getSummary(): string {
-    return this.data().summary;
+    return this._data().summary;
   }
 
-  getEducation(): any[] {
-    return this.data().educations;
+  getEducation(): EducationItem[] {
+    return this._data().educations;
   }
 
-  getExperience(): any[] {
-    return this.data().experiences;
+  getExperience(): ExperienceItem[] {
+    return this._data().experiences;
   }
 
-  getSkills(): any[] {
-    return this.data().skills;
+  getSkills(): Skill {
+    return this._data().skills;
   }
 
-  // getTestimonials(): Observable<Testimonial[]> {
-  //   return of(this.testimonials);
-  // }
-
-  // getEducation(): Observable<EducationItem[]> {
-  //   return of(this.education);
-  // }
-
-  // getExperience(): Observable<ExperienceItem[]> {
-  //   return of(this.experience);
-  // }
-
-  // getSkills(): Observable<Skill[]> {
-  //   return of(this.skills);
-  // }
-
-  // getProjects(): Observable<Project[]> {
-  //   return of(this.projects);
-  // }
-
-  // getBlogPosts(): Observable<BlogPost[]> {
-  //   return of(this.blogPosts);
-  // }
+  getLanguages(): Language[] {
+    return this._data().languages;
+  }
 }

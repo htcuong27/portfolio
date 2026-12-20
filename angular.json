@@ -92,6 +92,11 @@
                 "input": "public"
               }
             ],
+            "stylePreprocessorOptions": {
+              "includePaths": [
+                "src/app/theme"
+              ]
+            },
             "styles": [
               "src/styles.scss"
             ]

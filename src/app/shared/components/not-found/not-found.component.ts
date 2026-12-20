@@ -1,11 +1,11 @@
-import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-not-found',
+  imports: [RouterLink],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './not-found.component.html',
-  styleUrls: ['./not-found.component.scss'],
-  standalone: true,
-  imports: [CommonModule],
+  styleUrl: './not-found.component.scss',
 })
 export class NotFoundComponent {}

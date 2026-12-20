@@ -1,62 +1,52 @@
-$firstColor: #0057b8;
-
-$listColors: #f11e4a, #237, #229c79, #f8a527, #266d7f, $firstColor;
-
-$delayCoeff: 0.04s;
-
-body {
-  background-color: #0057b8;
-  text-align: center;
+.not-found {
+  padding: clamp(32px, 6vw, 64px) clamp(20px, 5vw, 56px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-5);
+  min-height: 52vh;
+  justify-content: center;
 }
 
-.svg {
-  display: inline-block;
-  height: 300px;
-  width: 300px;
-  line-height: 300px;
-  text-align: center;
-  background-color: #fff;
-  border-radius: 50%;
+.not-found-title {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
 }
 
-#svg {
-  display: inline-block;
-  vertical-align: middle;
-  fill: $firstColor;
-
-  @for $i from 1 through 58 {
-    path:nth-child(#{$i}) {
-      -webkit-animation: pweek 5s linear infinite;
-      animation: pweek 5s linear infinite;
-      -webkit-animation-delay: $i * $delayCoeff;
-      animation-delay: $i * $delayCoeff;
-
-      &:hover {
-        -webkit-animation-play-state: paused; /* Chrome, Safari, Opera */
-        animation-play-state: paused;
-      }
-    }
-  }
+.not-found-code {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-accent);
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+  font-family: var(--ff-mono);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.06em;
 }
 
-@-webkit-keyframes pweek {
-  0% {
-    fill: $firstColor;
-  }
-  @for $i from 1 through length($listColors) {
-    #{$i*(100%/length($listColors))} {
-      fill: nth($listColors, $i);
-    }
-  }
+.not-found-headline {
+  font-size: clamp(2rem, 1.5rem + 2.2vw, 3.25rem);
+  font-weight: var(--fw-bold);
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  color: var(--text-strong);
 }
 
-@keyframes pweek {
-  0% {
-    fill: $firstColor;
-  }
-  @for $i from 1 through length($listColors) {
-    #{($i * 100% / length($listColors))} {
-      fill: nth($listColors, $i);
-    }
-  }
+.not-found-copy {
+  max-width: 56ch;
+  color: var(--text-secondary);
+  font-size: var(--fs-body);
+  line-height: var(--lh-base);
+}
+
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
 }

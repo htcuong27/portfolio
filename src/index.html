@@ -1,11 +1,34 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
-  <title>Porfolio</title>
+  <title>Huynh Tan Cuong — Web Developer</title>
+  <meta name="description" content="Portfolio of Huynh Tan Cuong, a Web Developer in Ho Chi Minh City specializing in Angular, ReactJS, TypeScript, .NET, and SQL Server.">
+  <meta name="theme-color" content="#09090b">
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <script>
+    (function () {
+      var mode = 'dark';
+      try {
+        var saved = localStorage.getItem('htc-theme');
+        if (saved === 'light' || saved === 'dark') {
+          mode = saved;
+        }
+      } catch (_) {}
+      var root = document.documentElement;
+      root.dataset.theme = mode;
+      root.style.colorScheme = mode;
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) {
+        meta.setAttribute('content', mode === 'light' ? '#f5f1e8' : '#09090b');
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
   <app-root></app-root>

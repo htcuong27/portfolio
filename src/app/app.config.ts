@@ -1,3 +1,4 @@
+import { provideHttpClient } from '@angular/common/http';
 import {
   ApplicationConfig,
   inject,
@@ -6,18 +7,9 @@ import {
   provideZoneChangeDetection,
 } from '@angular/core';
 import { provideRouter, withInMemoryScrolling, withViewTransitions } from '@angular/router';
-
-import { routes } from './app.routes';
-import { provideHttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
+import { routes } from './app.routes';
 import { DataService } from './shared/services/data.service';
-
-export const provideConfigService = () => {
-  return provideAppInitializer(() => {
-    const dataService = inject(DataService);
-    return firstValueFrom(dataService.loadData());
-  });
-};
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -29,9 +21,9 @@ export const appConfig: ApplicationConfig = {
         scrollPositionRestoration: 'top',
         anchorScrolling: 'enabled',
       }),
-      withViewTransitions()
+      withViewTransitions(),
     ),
     provideHttpClient(),
-    provideConfigService(),
+    provideAppInitializer(() => firstValueFrom(inject(DataService).loadData())),
   ],
 };

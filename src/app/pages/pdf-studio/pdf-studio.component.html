@@ -155,7 +155,7 @@
           [attr.aria-selected]="activeTab() === 'document'"
           (click)="setTab('document')"
         >
-          Layout &amp; Server Sync
+          Layout &amp; Sections
         </button>
       </nav>
 
@@ -742,53 +742,6 @@
                 <span>Languages</span>
               </label>
             </div>
-          </div>
-
-          <div class="sub-group">
-            <h2 class="sub-group__title">Production Server Sync (GitHub)</h2>
-            <p class="studio-subtitle">
-              Locally, <strong>Save to Server</strong> writes directly to <code>public/data.json</code> via <code>/api/save-data-json</code>. On GitHub Pages, add a Fine-Grained PAT (<code>Contents: Read &amp; Write</code>) to commit <code>public/data.json</code> straight to <code>main</code> and auto-deploy.
-            </p>
-            <div class="field-grid">
-              <label class="field">
-                <span>GitHub Owner</span>
-                <input
-                  type="text"
-                  class="field-input"
-                  [value]="ghSync().owner"
-                  (input)="onGitHubSyncField('owner', $event)"
-                />
-              </label>
-              <label class="field">
-                <span>Repository</span>
-                <input
-                  type="text"
-                  class="field-input"
-                  [value]="ghSync().repo"
-                  (input)="onGitHubSyncField('repo', $event)"
-                />
-              </label>
-              <label class="field">
-                <span>Branch</span>
-                <input
-                  type="text"
-                  class="field-input"
-                  [value]="ghSync().branch"
-                  (input)="onGitHubSyncField('branch', $event)"
-                />
-              </label>
-            </div>
-            <label class="field">
-              <span>GitHub Personal Access Token (stored locally in this browser only)</span>
-              <input
-                type="password"
-                autocomplete="off"
-                class="field-input"
-                placeholder="github_pat_..."
-                [value]="ghSync().token"
-                (input)="onGitHubSyncField('token', $event)"
-              />
-            </label>
           </div>
         </div>
       }

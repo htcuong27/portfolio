@@ -31,6 +31,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Configure Production Studio API URL
+        env:
+          STUDIO_API_URL: ${{ vars.STUDIO_API_URL || secrets.STUDIO_API_URL }}
+        run: |
+          if [ -n "$STUDIO_API_URL" ]; then
+            node -e "const fs = require('fs'); const url = (process.env.STUDIO_API_URL || '').trim().replace(/\/+$/, ''); fs.writeFileSync('src/app/pages/pdf-studio/studio-api.config.ts', 'export const STUDIO_API_BASE_URL = ' + JSON.stringify(url) + ';\n');"
+          fi
+
       - name: Build production bundle
         run: npx ng build --configuration production --base-href /portfolio/
 

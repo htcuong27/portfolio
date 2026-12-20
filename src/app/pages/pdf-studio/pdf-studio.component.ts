@@ -31,10 +31,8 @@ import { PinVaultDialogComponent } from './components/pin-vault-dialog/pin-vault
 import {
   checkLocalServerAvailable,
   createStudioId,
-  GitHubSyncConfig,
-  readGitHubSyncConfig,
+  hasProductionApiConfigured,
   savePortfolioToDataJson,
-  writeGitHubSyncConfig,
 } from './pdf-studio.utils';
 
 type StudioTab = 'document' | 'profile' | 'experience' | 'skills';
@@ -72,7 +70,6 @@ export class PdfStudioComponent {
   protected readonly saveError = signal('');
   protected readonly isSaving = signal(false);
   protected readonly localServerOnline = signal(false);
-  protected readonly ghSync = signal<GitHubSyncConfig>(readGitHubSyncConfig());
 
   private rawPdfBlobUrl: string | null = null;
   protected readonly fullPdfUrl = signal<SafeResourceUrl | null>(null);
@@ -91,10 +88,9 @@ export class PdfStudioComponent {
     if (this.localServerOnline()) {
       return 'Local API → public/data.json';
     }
-    const gh = this.ghSync();
-    return gh.token
-      ? `${gh.owner}/${gh.repo}/${gh.path}`
-      : 'Not connected (run npm start or add GitHub PAT)';
+    return hasProductionApiConfigured()
+      ? 'Backend API → public/data.json'
+      : 'Not connected (run npm start or set STUDIO_API_URL)';
   });
 
   constructor() {
@@ -195,8 +191,8 @@ export class PdfStudioComponent {
       > = {
         'local-server':
           'Pushed directly to local server public/data.json & applied everywhere.',
-        'github-server':
-          'Committed public/data.json to GitHub server (auto-deploy triggered).',
+        'remote-server':
+          'Committed public/data.json via backend API (auto-deploy triggered).',
       };
       this.flashStatus(msgMap[saveResult.status]);
     } finally {
@@ -241,16 +237,6 @@ export class PdfStudioComponent {
       this.flashStatus(result.error);
     }
     input.value = '';
-  }
-
-  protected onGitHubSyncField(
-    field: keyof GitHubSyncConfig,
-    event: Event,
-  ): void {
-    const value = (event.target as HTMLInputElement).value;
-    const next: GitHubSyncConfig = { ...this.ghSync(), [field]: value };
-    this.ghSync.set(next);
-    writeGitHubSyncConfig(next);
   }
 
   // ---- Drag & Drop + Single-Pointer Reorder ----

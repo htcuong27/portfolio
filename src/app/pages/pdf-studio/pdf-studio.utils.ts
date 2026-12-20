@@ -1,25 +1,8 @@
 import { Portfolio } from '../../shared/models/portfolio.model';
+import { STUDIO_API_BASE_URL } from './studio-api.config';
 
 const STUDIO_PIN_SHA256 =
   'abf6c4227a94db45b60b02f1e54c5b82f00e5932ed31b7f42b504665ca3dd21f';
-
-const GITHUB_SYNC_KEY = 'htc-gh-sync-v1';
-
-export interface GitHubSyncConfig {
-  owner: string;
-  repo: string;
-  branch: string;
-  path: string;
-  token: string;
-}
-
-const DEFAULT_GITHUB_SYNC: GitHubSyncConfig = {
-  owner: 'htcuong27',
-  repo: 'portfolio',
-  branch: 'main',
-  path: 'public/data.json',
-  token: '',
-};
 
 const LOCAL_API_DIRECT_BASE = 'http://127.0.0.1:4310';
 
@@ -29,6 +12,14 @@ export function isLocalhostRuntime(): boolean {
   }
   const host = window.location.hostname;
   return host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
+}
+
+export function getProductionApiBaseUrl(): string {
+  return STUDIO_API_BASE_URL.trim().replace(/\/+$/, '');
+}
+
+export function hasProductionApiConfigured(): boolean {
+  return getProductionApiBaseUrl().length > 0;
 }
 
 function getLocalApiEndpoints(path: string): string[] {
@@ -61,33 +52,6 @@ export async function checkLocalServerAvailable(): Promise<boolean> {
   return false;
 }
 
-export function readGitHubSyncConfig(): GitHubSyncConfig {
-  try {
-    const raw = localStorage.getItem(GITHUB_SYNC_KEY);
-    if (!raw) {
-      return { ...DEFAULT_GITHUB_SYNC };
-    }
-    const parsed = JSON.parse(raw) as Partial<GitHubSyncConfig>;
-    return {
-      owner: parsed.owner?.trim() || DEFAULT_GITHUB_SYNC.owner,
-      repo: parsed.repo?.trim() || DEFAULT_GITHUB_SYNC.repo,
-      branch: parsed.branch?.trim() || DEFAULT_GITHUB_SYNC.branch,
-      path: parsed.path?.trim() || DEFAULT_GITHUB_SYNC.path,
-      token: parsed.token?.trim() || '',
-    };
-  } catch {
-    return { ...DEFAULT_GITHUB_SYNC };
-  }
-}
-
-export function writeGitHubSyncConfig(config: GitHubSyncConfig): void {
-  try {
-    localStorage.setItem(GITHUB_SYNC_KEY, JSON.stringify(config));
-  } catch {
-    // Ignore storage errors.
-  }
-}
-
 export async function verifyStudioPin(pin: string): Promise<boolean> {
   const normalized = pin.trim();
   if (!normalized) {
@@ -106,7 +70,7 @@ export async function verifyStudioPin(pin: string): Promise<boolean> {
 
 export type SaveDataJsonResult =
   | { status: 'local-server' }
-  | { status: 'github-server'; commitUrl?: string }
+  | { status: 'remote-server'; commitUrl?: string }
   | { status: 'error'; error: string };
 
 export async function savePortfolioToDataJson(
@@ -139,10 +103,7 @@ export async function savePortfolioToDataJson(
         if (res.status === 401) {
           return { status: 'error', error: 'Server rejected PIN.' };
         }
-        if (isJson && payload?.error && res.status >= 400 && res.status < 500) {
-          return { status: 'error', error: payload.error };
-        }
-        if (isJson && payload?.error && res.status >= 500) {
+        if (isJson && payload?.error && res.status >= 400) {
           return { status: 'error', error: payload.error };
         }
       } catch {
@@ -151,96 +112,70 @@ export async function savePortfolioToDataJson(
     }
   }
 
-  // Tier 2: Direct GitHub Contents API push (auto-deploys GitHub Pages)
-  const gh = readGitHubSyncConfig();
-  if (gh.token) {
-    return pushToGitHubServer(portfolio, gh);
+  // Tier 2: Production Vercel Serverless API (holds PERSONAL_ACCESS_TOKEN server-side)
+  const remoteBase = getProductionApiBaseUrl();
+  if (remoteBase) {
+    return pushToProductionBackend(remoteBase, portfolio, pin);
   }
 
   if (isLocalhostRuntime()) {
     return {
       status: 'error',
       error:
-        'Local save server is not running. Start with "npm start" (or run "npm run start:api"), or add a GitHub token in Layout & Server Sync → Production Server Sync.',
+        'Local save server is not running. Start with "npm start" (or run "npm run start:api").',
     };
   }
 
   return {
     status: 'error',
     error:
-      'No server sync configured. Add a GitHub Personal Access Token (Contents: Read & Write) in Layout & Server Sync → Production Server Sync to push public/data.json.',
+      'Production backend API is not configured. Set STUDIO_API_URL in GitHub Actions variables/secrets and redeploy.',
   };
 }
 
-async function pushToGitHubServer(
+async function pushToProductionBackend(
+  baseUrl: string,
   portfolio: Portfolio,
-  gh: GitHubSyncConfig,
+  pin: string,
 ): Promise<SaveDataJsonResult> {
-  const endpoint = `https://api.github.com/repos/${encodeURIComponent(gh.owner)}/${encodeURIComponent(gh.repo)}/contents/${gh.path}`;
-  const headers: Record<string, string> = {
-    Accept: 'application/vnd.github+json',
-    Authorization: `Bearer ${gh.token}`,
-    'Content-Type': 'application/json',
-  };
-
   try {
-    let sha: string | undefined;
-    const getRes = await fetch(
-      `${endpoint}?ref=${encodeURIComponent(gh.branch)}`,
-      { headers },
-    );
-    if (getRes.ok) {
-      const existing = (await getRes.json()) as { sha?: string };
-      sha = existing.sha;
-    } else if (getRes.status === 401 || getRes.status === 403) {
-      return {
-        status: 'error',
-        error: 'GitHub token unauthorized. Check Server Sync token.',
-      };
-    }
-
-    const formatted = `${JSON.stringify(portfolio, null, 2)}\n`;
-    const putRes = await fetch(endpoint, {
-      method: 'PUT',
-      headers,
-      body: JSON.stringify({
-        message: 'chore(portfolio): update public/data.json via PDF Studio',
-        content: encodeUtf8Base64(formatted),
-        branch: gh.branch,
-        ...(sha ? { sha } : {}),
-      }),
+    const res = await fetch(`${baseUrl}/api/save-data-json`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pin, portfolio }),
     });
 
-    if (!putRes.ok) {
-      const errBody = (await putRes.json().catch(() => null)) as {
-        message?: string;
-      } | null;
+    const contentType = res.headers.get('content-type') ?? '';
+    const isJson = contentType.includes('application/json');
+    const payload = isJson
+      ? ((await res.json().catch(() => null)) as {
+          ok?: boolean;
+          commitUrl?: string;
+          error?: string;
+        } | null)
+      : null;
+
+    if (res.ok && payload?.ok === true) {
       return {
-        status: 'error',
-        error: errBody?.message || `GitHub push failed (${putRes.status}).`,
+        status: 'remote-server',
+        commitUrl: payload.commitUrl,
       };
     }
 
-    const result = (await putRes.json()) as { commit?: { html_url?: string } };
+    if (res.status === 401) {
+      return { status: 'error', error: 'Server rejected PIN.' };
+    }
+
     return {
-      status: 'github-server',
-      commitUrl: result.commit?.html_url,
+      status: 'error',
+      error: payload?.error || `Backend API failed (${res.status}).`,
     };
   } catch {
     return {
       status: 'error',
-      error: 'Network error while pushing data.json to GitHub.',
+      error: 'Network error while calling production backend API.',
     };
   }
-}
-
-function encodeUtf8Base64(text: string): string {
-  const bytes = new TextEncoder().encode(text);
-  let binary = '';
-  for (const byte of bytes) {
-    binary += String.fromCharCode(byte);
-  }
-  return btoa(binary);
 }
 
 export function createStudioId(prefix: string): string {

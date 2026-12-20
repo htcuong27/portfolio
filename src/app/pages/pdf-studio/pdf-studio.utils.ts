@@ -161,14 +161,14 @@ export async function savePortfolioToDataJson(
     return {
       status: 'error',
       error:
-        'Local save server is not running. Start with "npm start" (or run "npm run start:api"), or add a GitHub token in Document → Production Server Sync.',
+        'Local save server is not running. Start with "npm start" (or run "npm run start:api"), or add a GitHub token in Layout & Server Sync → Production Server Sync.',
     };
   }
 
   return {
     status: 'error',
     error:
-      'No server sync configured. Add a GitHub Personal Access Token (Contents: Read & Write) in Document → Production Server Sync to push public/data.json.',
+      'No server sync configured. Add a GitHub Personal Access Token (Contents: Read & Write) in Layout & Server Sync → Production Server Sync to push public/data.json.',
   };
 }
 

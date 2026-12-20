@@ -11,6 +11,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ExperienceItem } from '../../models/portfolio.model';
 import { DataService } from '../../services/data.service';
+import { ResumePdfGeneratorService } from '../../services/resume-pdf-generator.service';
 import { copyTextToClipboard, downloadPersonalVCard } from '../command-palette/vcard.util';
 import {
   ContactItemComponent,
@@ -36,8 +37,11 @@ interface ContactEntry {
 })
 export class SidebarComponent implements OnInit {
   private readonly dataService = inject(DataService);
+  private readonly pdfGenerator = inject(ResumePdfGeneratorService);
   private readonly breakpointObserver = inject(BreakpointObserver);
   private readonly destroyRef = inject(DestroyRef);
+
+  protected readonly isGeneratingPdf = this.pdfGenerator.isGenerating;
 
   protected readonly personalInfo = computed(() => this.dataService.getPersonalInfo());
   protected readonly currentExperience = computed<ExperienceItem | null>(
@@ -141,5 +145,9 @@ export class SidebarComponent implements OnInit {
 
   protected onDownloadVCard(): void {
     downloadPersonalVCard(this.personalInfo(), this.currentExperience()?.company);
+  }
+
+  protected async onDownloadResumePdf(): Promise<void> {
+    await this.pdfGenerator.downloadCurrentResume();
   }
 }

@@ -101,6 +101,11 @@
 @media (min-width: 1080px) {
   .monograph-shell {
     grid-template-columns: 300px minmax(0, 1fr);
+
+    &.monograph-shell--full {
+      max-width: 1520px;
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   .monograph-rail {

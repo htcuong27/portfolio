@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { DataService } from '../../services/data.service';
+import { ResumePdfGeneratorService } from '../../services/resume-pdf-generator.service';
 import { ThemeService } from '../../services/theme.service';
 import { copyTextToClipboard, downloadPersonalVCard } from './vcard.util';
 
@@ -47,6 +48,7 @@ const GROUP_ORDER: readonly CommandGroupKey[] = [
 export class CommandPaletteComponent {
   private readonly router = inject(Router);
   private readonly dataService = inject(DataService);
+  private readonly pdfGenerator = inject(ResumePdfGeneratorService);
   private readonly themeService = inject(ThemeService);
 
   private readonly dialogRef = viewChild<ElementRef<HTMLDialogElement>>('dialogEl');
@@ -199,6 +201,20 @@ export class CommandPaletteComponent {
           const ok = await copyTextToClipboard(info.email);
           this.statusMessage.set(ok ? `Copied ${info.email}` : 'Clipboard unavailable');
           setTimeout(() => this.close(), 420);
+        },
+      },
+      {
+        id: 'act-resume-pdf',
+        group: 'Quick Actions',
+        title: 'Download Resume (PDF)',
+        subtitle: `${info.name} · ${info.title}`,
+        badge: '.pdf',
+        keywords: 'resume cv pdf download export document',
+        icon: 'spark',
+        run: async () => {
+          this.statusMessage.set('Generating PDF...');
+          await this.pdfGenerator.downloadCurrentResume();
+          this.close();
         },
       },
       {

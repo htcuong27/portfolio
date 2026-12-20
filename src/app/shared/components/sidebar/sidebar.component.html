@@ -23,6 +23,24 @@
         <div class="quick-actions">
           <button
             type="button"
+            class="arch-btn arch-btn--primary quick-btn quick-btn--full"
+            [disabled]="isGeneratingPdf()"
+            (click)="onDownloadResumePdf()"
+          >
+            <svg class="btn-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path
+                d="M8 2.75V10.25M8 10.25L5 7.25M8 10.25L11 7.25M3 13H13"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span>{{ isGeneratingPdf() ? 'Generating PDF...' : 'Download Resume (PDF)' }}</span>
+          </button>
+
+          <button
+            type="button"
             class="arch-btn quick-btn"
             [class.is-copied]="emailCopied()"
             aria-live="polite"

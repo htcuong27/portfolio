@@ -10,6 +10,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DataService } from '../../shared/services/data.service';
+import { ResumePdfGeneratorService } from '../../shared/services/resume-pdf-generator.service';
 import { EducationSectionComponent } from './components/education-section/education-section.component';
 import {
   ExperienceSectionComponent,
@@ -39,11 +40,14 @@ import {
 })
 export class ResumeComponent {
   private readonly dataService = inject(DataService);
+  private readonly pdfGenerator = inject(ResumePdfGeneratorService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly doc = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
   private scrollTimer: ReturnType<typeof setTimeout> | null = null;
+
+  readonly isGeneratingPdf = this.pdfGenerator.isGenerating;
 
   readonly education = computed(() => this.dataService.getEducation() ?? []);
   readonly experience = computed(() => this.dataService.getExperience() ?? []);
@@ -220,6 +224,10 @@ export class ResumeComponent {
     const next = !this.allSpecsExpanded();
     this.allSpecsExpanded.set(next);
     this.expandedMap.set({});
+  }
+
+  async onDownloadResumePdf(): Promise<void> {
+    await this.pdfGenerator.downloadCurrentResume();
   }
 
   private syncQueryParams(patch: Record<string, string | null>): void {

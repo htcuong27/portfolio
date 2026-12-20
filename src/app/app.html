@@ -2,8 +2,10 @@
 
 <app-navbar (openPalette)="commandPalette.open()" />
 
-<div class="monograph-shell">
-  <app-sidebar class="monograph-rail" />
+<div class="monograph-shell" [class.monograph-shell--full]="isStudioRoute()">
+  @if (!isStudioRoute()) {
+    <app-sidebar class="monograph-rail" />
+  }
 
   <div class="monograph-main">
     <main class="editorial-stage" id="main-content" tabindex="-1">

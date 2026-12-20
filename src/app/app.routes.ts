@@ -21,6 +21,14 @@ export const routes: Routes = [
     title: 'Contact — Cuong Tan Huynh',
   },
   {
+    path: 'pdf-studio',
+    loadComponent: () =>
+      import('./pages/pdf-studio/pdf-studio.component').then(
+        (m) => m.PdfStudioComponent,
+      ),
+    title: 'Resume PDF Studio — Cuong Tan Huynh',
+  },
+  {
     path: '404',
     loadComponent: () =>
       import('./shared/components/not-found/not-found.component').then(

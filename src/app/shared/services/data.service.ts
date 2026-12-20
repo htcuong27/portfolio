@@ -36,6 +36,8 @@ const EMPTY_PORTFOLIO: Portfolio = {
   blogPosts: [],
 };
 
+const PORTFOLIO_OVERRIDE_KEY = 'htc-portfolio-override-v1';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -43,13 +45,18 @@ export class DataService {
   private readonly http = inject(HttpClient);
   private readonly _data = signal<Portfolio>(EMPTY_PORTFOLIO);
   private dataRequest$: Observable<Portfolio> | null = null;
+  private baseData: Portfolio = EMPTY_PORTFOLIO;
 
   readonly data = this._data.asReadonly();
 
   loadData(): Observable<Portfolio> {
     if (!this.dataRequest$) {
       this.dataRequest$ = this.http.get<Portfolio>('data.json').pipe(
-        tap((portfolio) => this._data.set(portfolio)),
+        tap((portfolio) => {
+          this.baseData = portfolio;
+          const override = this.readOverride();
+          this._data.set(override ?? portfolio);
+        }),
         shareReplay({ bufferSize: 1, refCount: false }),
       );
     }
@@ -86,5 +93,46 @@ export class DataService {
 
   getLanguages(): Language[] {
     return this._data().languages;
+  }
+
+  updateData(next: Portfolio): void {
+    this._data.set(next);
+    try {
+      localStorage.setItem(PORTFOLIO_OVERRIDE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore quota or privacy mode storage errors.
+    }
+  }
+
+  resetToBaseData(): void {
+    try {
+      localStorage.removeItem(PORTFOLIO_OVERRIDE_KEY);
+    } catch {
+      // Ignore storage errors.
+    }
+    this._data.set(this.baseData);
+  }
+
+  private readOverride(): Portfolio | null {
+    try {
+      const raw = localStorage.getItem(PORTFOLIO_OVERRIDE_KEY);
+      if (!raw) {
+        return null;
+      }
+      const parsed = JSON.parse(raw) as Partial<Portfolio>;
+      if (
+        parsed &&
+        parsed.personalInfo &&
+        Array.isArray(parsed.experiences) &&
+        Array.isArray(parsed.educations) &&
+        parsed.skills &&
+        Array.isArray(parsed.languages)
+      ) {
+        return parsed as Portfolio;
+      }
+      return null;
+    } catch {
+      return null;
+    }
   }
 }

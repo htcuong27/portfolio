@@ -25,23 +25,45 @@ const DEFAULT_GITHUB_SYNC: GitHubSyncConfig = {
   token: '',
 };
 
-interface FileSystemWritableFileStreamLike {
-  write(data: string): Promise<void>;
-  close(): Promise<void>;
+const LOCAL_API_DIRECT_BASE = 'http://127.0.0.1:4310';
+
+export function isLocalhostRuntime(): boolean {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+  const host = window.location.hostname;
+  return host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
 }
 
-interface FileSystemFileHandleLike {
-  createWritable(): Promise<FileSystemWritableFileStreamLike>;
+function getLocalApiEndpoints(path: string): string[] {
+  const endpoints = [path];
+  if (isLocalhostRuntime()) {
+    endpoints.push(`${LOCAL_API_DIRECT_BASE}${path}`);
+  }
+  return endpoints;
 }
 
-interface SaveFilePickerWindow extends Window {
-  showSaveFilePicker?: (options: {
-    suggestedName: string;
-    types: { description: string; accept: Record<string, string[]> }[];
-  }) => Promise<FileSystemFileHandleLike>;
-}
+export async function checkLocalServerAvailable(): Promise<boolean> {
+  if (!isLocalhostRuntime()) {
+    return false;
+  }
 
-let cachedDataJsonHandle: FileSystemFileHandleLike | null = null;
+  for (const endpoint of getLocalApiEndpoints('/api/health')) {
+    try {
+      const res = await fetch(endpoint, { method: 'GET', cache: 'no-store' });
+      const contentType = res.headers.get('content-type') ?? '';
+      if (res.ok && contentType.includes('application/json')) {
+        const body = (await res.json()) as { ok?: boolean };
+        if (body?.ok === true) {
+          return true;
+        }
+      }
+    } catch {
+      // Try next endpoint.
+    }
+  }
+  return false;
+}
 
 export function readGitHubSyncConfig(): GitHubSyncConfig {
   try {
@@ -89,9 +111,6 @@ export async function verifyStudioPin(pin: string): Promise<boolean> {
 export type SaveDataJsonResult =
   | { status: 'local-server' }
   | { status: 'github-server'; commitUrl?: string }
-  | { status: 'written' }
-  | { status: 'downloaded' }
-  | { status: 'cancelled' }
   | { status: 'error'; error: string };
 
 export async function savePortfolioToDataJson(
@@ -99,20 +118,41 @@ export async function savePortfolioToDataJson(
   pin: string,
 ): Promise<SaveDataJsonResult> {
   // Tier 1: Local dev server endpoint (/api/save-data-json -> public/data.json)
-  try {
-    const res = await fetch('/api/save-data-json', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ pin, portfolio }),
-    });
-    if (res.ok) {
-      return { status: 'local-server' };
+  // On localhost, try Angular proxy first and fall back to direct local API port (4310).
+  if (isLocalhostRuntime()) {
+    for (const endpoint of getLocalApiEndpoints('/api/save-data-json')) {
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pin, portfolio }),
+        });
+
+        const contentType = res.headers.get('content-type') ?? '';
+        const isJson = contentType.includes('application/json');
+        const payload = isJson
+          ? ((await res.json().catch(() => null)) as {
+              ok?: boolean;
+              error?: string;
+            } | null)
+          : null;
+
+        if (res.ok && payload?.ok === true) {
+          return { status: 'local-server' };
+        }
+        if (res.status === 401) {
+          return { status: 'error', error: 'Server rejected PIN.' };
+        }
+        if (isJson && payload?.error && res.status >= 400 && res.status < 500) {
+          return { status: 'error', error: payload.error };
+        }
+        if (isJson && payload?.error && res.status >= 500) {
+          return { status: 'error', error: payload.error };
+        }
+      } catch {
+        // Try next local endpoint or Tier 2.
+      }
     }
-    if (res.status === 401) {
-      return { status: 'error', error: 'Server rejected PIN.' };
-    }
-  } catch {
-    // Local dev API not running — continue to Tier 2.
   }
 
   // Tier 2: Direct GitHub Contents API push (auto-deploys GitHub Pages)
@@ -121,44 +161,19 @@ export async function savePortfolioToDataJson(
     return pushToGitHubServer(portfolio, gh);
   }
 
-  // Tier 3: File System Access API or fallback download
-  const formattedJson = `${JSON.stringify(portfolio, null, 2)}\n`;
-  const pickerWin = window as SaveFilePickerWindow;
-
-  if (typeof pickerWin.showSaveFilePicker === 'function') {
-    try {
-      if (!cachedDataJsonHandle) {
-        cachedDataJsonHandle = await pickerWin.showSaveFilePicker({
-          suggestedName: 'data.json',
-          types: [
-            {
-              description: 'Portfolio Data JSON (public/data.json)',
-              accept: { 'application/json': ['.json'] },
-            },
-          ],
-        });
-      }
-
-      const writable = await cachedDataJsonHandle.createWritable();
-      await writable.write(formattedJson);
-      await writable.close();
-      return { status: 'written' };
-    } catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError') {
-        return { status: 'cancelled' };
-      }
-      cachedDataJsonHandle = null;
-    }
+  if (isLocalhostRuntime()) {
+    return {
+      status: 'error',
+      error:
+        'Local save server is not running. Start with "npm start" (or run "npm run start:api"), or add a GitHub token in Document → Production Server Sync.',
+    };
   }
 
-  const blob = new Blob([formattedJson], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'data.json';
-  link.click();
-  URL.revokeObjectURL(url);
-  return { status: 'downloaded' };
+  return {
+    status: 'error',
+    error:
+      'No server sync configured. Add a GitHub Personal Access Token (Contents: Read & Write) in Document → Production Server Sync to push public/data.json.',
+  };
 }
 
 async function pushToGitHubServer(

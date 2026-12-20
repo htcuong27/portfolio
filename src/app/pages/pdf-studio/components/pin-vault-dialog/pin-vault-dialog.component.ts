@@ -44,6 +44,12 @@ export class PinVaultDialogComponent {
   protected readonly displayError = computed(
     () => this.localError() || this.externalError(),
   );
+  protected readonly effectiveState = computed<PinVaultState>(() => {
+    if (!this.saving() && this.displayError()) {
+      return 'error';
+    }
+    return this.vaultState();
+  });
 
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
 

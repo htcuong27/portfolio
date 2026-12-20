@@ -29,6 +29,7 @@ import { ResumePdfGeneratorService } from '../../shared/services/resume-pdf-gene
 import { PdfPreviewComponent } from './components/pdf-preview/pdf-preview.component';
 import { PinVaultDialogComponent } from './components/pin-vault-dialog/pin-vault-dialog.component';
 import {
+  checkLocalServerAvailable,
   createStudioId,
   GitHubSyncConfig,
   readGitHubSyncConfig,
@@ -70,6 +71,7 @@ export class PdfStudioComponent {
 
   protected readonly saveError = signal('');
   protected readonly isSaving = signal(false);
+  protected readonly localServerOnline = signal(false);
   protected readonly ghSync = signal<GitHubSyncConfig>(readGitHubSyncConfig());
 
   private rawPdfBlobUrl: string | null = null;
@@ -86,16 +88,24 @@ export class PdfStudioComponent {
   );
 
   protected readonly saveTargetLabel = computed(() => {
+    if (this.localServerOnline()) {
+      return 'Local API → public/data.json';
+    }
     const gh = this.ghSync();
     return gh.token
       ? `${gh.owner}/${gh.repo}/${gh.path}`
-      : 'public/data.json (server)';
+      : 'Not connected (run npm start or add GitHub PAT)';
   });
 
   constructor() {
+    void this.refreshServerStatus();
     this.destroyRef.onDestroy(() => {
       this.revokePdfBlobUrl();
     });
+  }
+
+  private async refreshServerStatus(): Promise<void> {
+    this.localServerOnline.set(await checkLocalServerAvailable());
   }
 
   protected setTab(tab: StudioTab): void {
@@ -146,6 +156,7 @@ export class PdfStudioComponent {
 
   protected openSavePinDialog(): void {
     this.saveError.set('');
+    void this.refreshServerStatus();
     this.pinVaultRef()?.open();
   }
 
@@ -164,13 +175,13 @@ export class PdfStudioComponent {
       );
 
       const saveResult = await savePortfolioToDataJson(mergedPortfolio, pin);
-      if (saveResult.status === 'cancelled') {
-        this.saveError.set('Save cancelled before writing data.json.');
-        return;
-      }
       if (saveResult.status === 'error') {
         this.saveError.set(saveResult.error);
         return;
+      }
+
+      if (saveResult.status === 'local-server') {
+        this.localServerOnline.set(true);
       }
 
       this.dataService.updateData(mergedPortfolio);
@@ -179,16 +190,13 @@ export class PdfStudioComponent {
       this.pinVaultRef()?.close();
 
       const msgMap: Record<
-        Exclude<typeof saveResult.status, 'cancelled' | 'error'>,
+        Exclude<typeof saveResult.status, 'error'>,
         string
       > = {
         'local-server':
           'Pushed directly to local server public/data.json & applied everywhere.',
         'github-server':
           'Committed public/data.json to GitHub server (auto-deploy triggered).',
-        written: 'Saved directly to public/data.json & applied everywhere.',
-        downloaded:
-          'Applied everywhere & downloaded data.json (replace public/data.json).',
       };
       this.flashStatus(msgMap[saveResult.status]);
     } finally {

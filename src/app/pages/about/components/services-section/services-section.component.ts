@@ -31,7 +31,7 @@ export class ServicesSectionComponent {
 
       if (icon.includes('rocket') || index === 1) {
         diagramKind = 'performance';
-        targets = ['RxJS', 'JavaScript', 'SQL', 'Docker', 'CI/CD'];
+        targets = ['RxJS', 'JavaScript', 'SQL Server', 'SQL', 'Docker', 'CI/CD'];
       } else if (icon.includes('palette') || index === 2) {
         diagramKind = 'responsive';
         targets = ['Angular', 'ReactJS', 'Model-Viewer', 'Claude'];

@@ -55,6 +55,13 @@
   font-size: var(--fs-xs);
 }
 
+.core-skill-static {
+  padding: 6px 13px;
+  font-size: var(--fs-sm);
+  background: var(--surface-elevated);
+  color: var(--text-secondary);
+}
+
 .soft-skill-tag {
   padding: 6px 13px;
   font-size: var(--fs-sm);

@@ -58,9 +58,15 @@
     opacity: 0.34;
   }
 
-  &.is-highlighted .stack-link {
+  &.is-highlighted .stack-link,
+  &.is-highlighted .stack-static {
     border-color: var(--border-accent);
   }
+}
+
+.stack-static {
+  background: var(--surface-elevated);
+  color: var(--text-secondary);
 }
 
 .stack-usage {

@@ -88,6 +88,8 @@ export function projectMatchesQuery(
 
   if (
     project.title.toLowerCase().includes(query) ||
+    (project.domain && project.domain.toLowerCase().includes(query)) ||
+    (project.summary && project.summary.toLowerCase().includes(query)) ||
     company.toLowerCase().includes(query) ||
     position.toLowerCase().includes(query)
   ) {

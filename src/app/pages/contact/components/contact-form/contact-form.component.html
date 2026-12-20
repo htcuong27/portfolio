@@ -1,10 +1,10 @@
 <section class="composer-section" aria-labelledby="contact-form-heading">
   <header class="composer-head">
     <h2 id="contact-form-heading" class="composer-head__title">
-      Dispatch <span class="editorial-italic">Composer</span>
+      Message <span class="editorial-italic">Composer</span>
     </h2>
     <p class="composer-head__note">
-      Prepare a structured engineering brief below. Validating your draft formats an instant mailto dispatch for {{ recipientEmail() }} alongside a one-click clipboard brief.
+      Prepare a structured role or project brief below. Validating your draft formats an instant mailto link for {{ recipientEmail() }} alongside a one-click clipboard copy.
     </p>
   </header>
 
@@ -136,7 +136,7 @@
 
         <div class="form-actions">
           <button type="submit" class="arch-btn arch-btn--primary submit-btn">
-            <span>{{ dispatchedPayload() ? 'Update Prepared Dispatch' : 'Prepare Dispatch' }}</span>
+            <span>{{ dispatchedPayload() ? 'Update Prepared Message' : 'Prepare Message' }}</span>
             <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3 8H13M9 4L13 8L9 12" />
             </svg>
@@ -146,7 +146,7 @@
 
       @if (dispatchedPayload(); as ready) {
         <div class="dispatch-ready" role="status" aria-live="polite">
-          <h3 class="dispatch-ready__title">Dispatch Ready for Transmission</h3>
+          <h3 class="dispatch-ready__title">Message Ready to Send</h3>
           <p class="dispatch-ready__desc">
             Your formatted brief ({{ ready.subject }}) is ready. Launch your email client pre-populated with this message or copy the formatted brief to paste anywhere.
           </p>

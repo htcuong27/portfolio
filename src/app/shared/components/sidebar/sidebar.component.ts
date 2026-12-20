@@ -80,12 +80,15 @@ export class SidebarComponent implements OnInit {
         value: info.location,
         type: 'address',
       },
-      {
+    ];
+
+    if (info.birthday) {
+      rows.push({
         label: 'Birthday',
         value: info.birthday,
         type: 'time',
-      },
-    ];
+      });
+    }
 
     if (langs) {
       rows.push({

@@ -17,8 +17,6 @@ export interface SpotlightSystem extends Project {
   period: string;
 }
 
-const CURATED_ORDER = ['MGO', 'Home & Car', 'PxMart', 'GMM', 'SeeTheFuture', 'MVS'];
-
 @Component({
   selector: 'app-featured-systems',
   standalone: true,
@@ -54,13 +52,8 @@ export class FeaturedSystemsComponent {
     const all = this.allSystems();
     if (!all.length) return [];
 
-    const curated: SpotlightSystem[] = [];
-    for (const target of CURATED_ORDER) {
-      const match = all.find((item) => item.title.toLowerCase() === target.toLowerCase());
-      if (match) curated.push(match);
-    }
-
-    if (curated.length > 0) return curated;
+    const flagged = all.filter((item) => item.featured === true);
+    if (flagged.length > 0) return flagged.slice(0, 6);
 
     return [...all]
       .sort(

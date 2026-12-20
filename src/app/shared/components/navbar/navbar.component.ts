@@ -42,7 +42,7 @@ export class NavbarComponent {
   protected readonly hcmcTime = signal(this.formatHcmcTime());
 
   protected readonly ownerName = computed(
-    () => this.dataService.getPersonalInfo().name || 'Huynh Tan Cuong',
+    () => this.dataService.getPersonalInfo().name || 'Cuong Tan Huynh',
   );
 
   protected readonly projectCount = computed(() =>
@@ -59,7 +59,7 @@ export class NavbarComponent {
       route: '/resume',
       showProjectCount: true,
     },
-    { label: 'Dispatch', mobileLabel: 'Dispatch', route: '/contact' },
+    { label: 'Contact', mobileLabel: 'Contact', route: '/contact' },
   ];
 
   constructor() {

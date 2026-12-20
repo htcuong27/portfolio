@@ -6,8 +6,9 @@ export function downloadPersonalVCard(info: PersonalInfo, organization?: string)
   }
 
   const parts = info.name.trim().split(/\s+/);
-  const familyName = parts.length > 1 ? parts[0] : info.name;
-  const givenName = parts.length > 1 ? parts.slice(1).join(' ') : '';
+  const familyName = parts.length > 1 ? parts[parts.length - 1] : info.name;
+  const givenName = parts.length > 1 ? parts[0] : '';
+  const middleName = parts.length > 2 ? parts.slice(1, -1).join(' ') : '';
   const linkedInUrl = info.socialLinks.find((item) =>
     item.platform.toLowerCase().includes('linkedin'),
   )?.url;
@@ -16,7 +17,7 @@ export function downloadPersonalVCard(info: PersonalInfo, organization?: string)
     'BEGIN:VCARD',
     'VERSION:3.0',
     `FN:${info.name}`,
-    `N:${familyName};${givenName};;;`,
+    `N:${familyName};${givenName};${middleName};;`,
     info.title ? `TITLE:${info.title}` : '',
     organization ? `ORG:${organization}` : '',
     info.email ? `EMAIL;TYPE=INTERNET:${info.email}` : '',

@@ -51,18 +51,22 @@
                 [class.is-dimmed]="!isSkillHighlighted(skill)"
                 [class.is-highlighted]="selectedDomain() !== 'all' && isSkillHighlighted(skill)"
               >
-                <a
-                  [routerLink]="['/resume']"
-                  [queryParams]="{ tech: skill.archiveQuery }"
-                  class="arch-chip stack-link"
-                >
-                  <span class="stack-name">{{ skill.name }}</span>
-                  @if (skill.projectCount > 0) {
+                @if (skill.projectCount > 0) {
+                  <a
+                    [routerLink]="['/resume']"
+                    [queryParams]="{ tech: skill.archiveQuery }"
+                    class="arch-chip stack-link"
+                  >
+                    <span class="stack-name">{{ skill.name }}</span>
                     <span class="stack-usage tabular-nums" [attr.title]="skill.projectCount + ' shipped systems'">
                       {{ skill.projectCount }}
                     </span>
-                  }
-                </a>
+                  </a>
+                } @else {
+                  <span class="arch-chip stack-static">
+                    <span class="stack-name">{{ skill.name }}</span>
+                  </span>
+                }
               </li>
             }
           </ul>
@@ -88,10 +92,10 @@
                 </div>
 
                 <div class="language-meter" aria-hidden="true">
-                  <span class="meter-seg is-filled"></span>
-                  <span class="meter-seg is-filled"></span>
-                  <span class="meter-seg is-filled"></span>
-                  <span class="meter-seg" [class.is-filled]="isNativeLanguage(lang.level)"></span>
+                  <span class="meter-seg" [class.is-filled]="languageSegments(lang.level) >= 1"></span>
+                  <span class="meter-seg" [class.is-filled]="languageSegments(lang.level) >= 2"></span>
+                  <span class="meter-seg" [class.is-filled]="languageSegments(lang.level) >= 3"></span>
+                  <span class="meter-seg" [class.is-filled]="languageSegments(lang.level) >= 4"></span>
                 </div>
               </li>
             }
@@ -101,7 +105,7 @@
             <div class="studio-colophon">
               <span class="colophon-loc">{{ personalInfo().location }}</span>
               <a [routerLink]="['/contact']" class="colophon-link">
-                <span>Direct dispatch</span>
+                <span>Get in touch</span>
                 <svg viewBox="0 0 14 14" aria-hidden="true">
                   <path d="M3 7h8M7.5 3.5L11 7l-3.5 3.5" />
                 </svg>

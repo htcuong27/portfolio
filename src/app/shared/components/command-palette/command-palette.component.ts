@@ -100,8 +100,8 @@ export class CommandPaletteComponent {
       {
         id: 'nav-contact',
         group: 'Navigation',
-        title: 'Contact Dispatch',
-        subtitle: 'Direct studio channels, Ho Chi Minh City map & brief composer',
+        title: 'Contact',
+        subtitle: 'Direct contact channels, Ho Chi Minh City map & message composer',
         badge: '/contact',
         keywords: 'contact dispatch email phone message hire location hcmc',
         icon: 'compass',
@@ -117,10 +117,14 @@ export class CommandPaletteComponent {
         id: `proj-${exp.company}-${project.title}`,
         group: 'Projects' as const,
         title: project.title,
-        subtitle: `${exp.company} · ${project.techs.slice(0, 4).join(', ')}`,
+        subtitle: project.domain
+          ? `${exp.company} · ${project.domain} · ${project.techs.slice(0, 3).join(', ')}`
+          : `${exp.company} · ${project.techs.slice(0, 4).join(', ')}`,
         badge: exp.period,
         keywords: [
           project.title,
+          project.domain ?? '',
+          project.summary ?? '',
           exp.company,
           exp.position,
           ...project.techs,
@@ -136,21 +140,36 @@ export class CommandPaletteComponent {
       })),
     );
 
-    const skillEntries: CommandEntry[] = coreSkills.map((skill) => ({
-      id: `skill-${skill}`,
-      group: 'Core Stack' as const,
-      title: skill,
-      subtitle: `Filter engineering archive by ${skill}`,
-      badge: 'Tech Filter',
-      keywords: `${skill} stack technology filter resume`,
-      icon: 'cpu' as const,
-      run: () => {
-        void this.router.navigate(['/resume'], {
-          queryParams: { tech: skill },
-        });
-        this.close();
-      },
-    }));
+    const skillEntries: CommandEntry[] = coreSkills
+      .filter((skill) => {
+        const lower = skill.trim().toLowerCase();
+        const aliases =
+          lower === 'asp.net'
+            ? ['asp.net', '.net']
+            : lower === 'sql' || lower === 'sql server'
+              ? ['sql', 'sql server']
+              : [lower];
+        return experiences.some((exp) =>
+          exp.projects.some((proj) =>
+            proj.techs.some((t) => aliases.includes(t.trim().toLowerCase())),
+          ),
+        );
+      })
+      .map((skill) => ({
+        id: `skill-${skill}`,
+        group: 'Core Stack' as const,
+        title: skill,
+        subtitle: `Filter engineering archive by ${skill}`,
+        badge: 'Tech Filter',
+        keywords: `${skill} stack technology filter resume`,
+        icon: 'cpu' as const,
+        run: () => {
+          void this.router.navigate(['/resume'], {
+            queryParams: { tech: skill },
+          });
+          this.close();
+        },
+      }));
 
     const actionEntries: CommandEntry[] = [
       {

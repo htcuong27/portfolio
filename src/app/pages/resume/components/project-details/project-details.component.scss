@@ -48,6 +48,13 @@
   font-size: var(--fs-h3);
 }
 
+.spec-card__summary {
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--text-secondary);
+  max-width: 72ch;
+}
+
 .spec-card__toggle {
   min-height: 34px;
   padding: 0 11px;

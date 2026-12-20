@@ -13,7 +13,7 @@ import {
   styleUrl: './dispatch-preview.component.scss',
 })
 export class DispatchPreviewComponent {
-  readonly recipientName = input<string>('Huynh Tan Cuong');
+  readonly recipientName = input<string>('Cuong Tan Huynh');
   readonly recipientEmail = input<string>('ht.cuong2501@gmail.com');
   readonly senderName = input<string>('');
   readonly senderEmail = input<string>('');

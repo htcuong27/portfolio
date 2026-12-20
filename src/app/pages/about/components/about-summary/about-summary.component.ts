@@ -30,7 +30,14 @@ export class AboutSummaryComponent {
     for (const exp of this.experiences()) {
       for (const proj of exp.projects) {
         for (const tech of proj.techs) {
-          seen.add(tech.trim().toLowerCase());
+          const key = tech.trim().toLowerCase();
+          if (key === 'asp.net') {
+            seen.add('.net');
+          } else if (key === 'sql') {
+            seen.add('sql server');
+          } else if (key) {
+            seen.add(key);
+          }
         }
       }
     }

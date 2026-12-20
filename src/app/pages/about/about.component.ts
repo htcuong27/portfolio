@@ -68,7 +68,7 @@ export class AboutComponent {
       const aliases =
         lower === 'asp.net'
           ? ['asp.net', '.net']
-          : lower === 'sql'
+          : lower === 'sql' || lower === 'sql server'
             ? ['sql', 'sql server']
             : [lower];
 
@@ -133,7 +133,11 @@ export class AboutComponent {
     return active === 'all' || skill.domain === active;
   }
 
-  isNativeLanguage(level: string): boolean {
-    return level.trim().toLowerCase() === 'native';
+  languageSegments(level: string): number {
+    const lower = level.trim().toLowerCase();
+    if (lower.includes('native') || lower.includes('bilingual')) return 4;
+    if (lower.includes('fluent') || lower.includes('advanced') || lower.includes('upper')) return 3;
+    if (lower.includes('intermediate')) return 2;
+    return 1;
   }
 }

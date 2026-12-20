@@ -77,7 +77,7 @@ export class ContactFormComponent {
 
   readonly personalInfo = computed(() => this.dataService.getPersonalInfo());
   readonly recipientName = computed(
-    () => this.personalInfo().name || 'Huynh Tan Cuong',
+    () => this.personalInfo().name || 'Cuong Tan Huynh',
   );
   readonly recipientEmail = computed(
     () => this.personalInfo().email || 'ht.cuong2501@gmail.com',

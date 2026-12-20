@@ -6,19 +6,19 @@ export const routes: Routes = [
     path: 'about',
     loadComponent: () =>
       import('./pages/about/about.component').then((m) => m.AboutComponent),
-    title: 'Overview — Huynh Tan Cuong',
+    title: 'Overview — Cuong Tan Huynh',
   },
   {
     path: 'resume',
     loadComponent: () =>
       import('./pages/resume/resume.component').then((m) => m.ResumeComponent),
-    title: 'Archive & Resume — Huynh Tan Cuong',
+    title: 'Archive & Resume — Cuong Tan Huynh',
   },
   {
     path: 'contact',
     loadComponent: () =>
       import('./pages/contact/contact.component').then((m) => m.ContactComponent),
-    title: 'Dispatch — Huynh Tan Cuong',
+    title: 'Contact — Cuong Tan Huynh',
   },
   {
     path: '404',
@@ -26,7 +26,7 @@ export const routes: Routes = [
       import('./shared/components/not-found/not-found.component').then(
         (m) => m.NotFoundComponent,
       ),
-    title: '404 — Huynh Tan Cuong',
+    title: '404 — Cuong Tan Huynh',
   },
   { path: '**', redirectTo: '404' },
 ];

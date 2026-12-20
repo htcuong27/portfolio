@@ -12,11 +12,11 @@
         @for (item of items(); track item.title + item.period) {
           <li class="edu-item">
             <div class="edu-item__top">
-              <h4 class="edu-item__school">{{ item.title }}</h4>
+              <h4 class="edu-item__school">{{ item.institution || item.title }}</h4>
               <span class="edu-item__period tabular-nums">{{ item.period }}</span>
             </div>
-            @if (item.description) {
-              <p class="edu-item__degree">{{ item.description }}</p>
+            @if (item.institution ? item.title : item.description; as degree) {
+              <p class="edu-item__degree">{{ degree }}</p>
             }
           </li>
         }

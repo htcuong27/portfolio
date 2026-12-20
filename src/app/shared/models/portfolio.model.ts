@@ -4,7 +4,7 @@ export interface PersonalInfo {
   avatar: string;
   phone: string;
   email: string;
-  birthday: string;
+  birthday?: string;
   location: string;
   socialLinks: SocialLink[];
 }
@@ -30,7 +30,7 @@ export interface Testimonial {
 
 export interface EducationItem {
   title: string;
-  institution: string;
+  institution?: string;
   period: string;
   description?: string;
 }
@@ -49,6 +49,9 @@ export interface Skill {
 
 export interface Project {
   title: string;
+  summary?: string;
+  domain?: string;
+  featured?: boolean;
   responsibilities: string[];
   techs: string[];
   achievements: string[];

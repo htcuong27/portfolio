@@ -12,27 +12,31 @@
         <div class="competency-slab__head">
           <h3 class="competency-slab__title">Core Engineering Stack</h3>
           <p class="competency-slab__note">
-            Select any technology to cross-filter matching systems in the chronology above.
+            Select any numbered technology to cross-filter matching systems in the chronology above.
           </p>
         </div>
 
         <div class="skill-chip-grid" role="group" aria-label="Core engineering skills">
           @for (item of coreSkillMetrics(); track item.name) {
-            <button
-              type="button"
-              class="arch-chip core-skill-btn"
-              [class.arch-chip--active]="isSkillActive(item.name)"
-              [attr.aria-pressed]="isSkillActive(item.name)"
-              (click)="onSelectSkill(item.name)"
-            >
-              <span class="core-skill-btn__name">{{ item.name }}</span>
-              <span
-                class="core-skill-btn__badge tabular-nums"
-                [attr.aria-label]="item.projectCount + ' archived projects'"
+            @if (item.projectCount > 0) {
+              <button
+                type="button"
+                class="arch-chip core-skill-btn"
+                [class.arch-chip--active]="isSkillActive(item.name)"
+                [attr.aria-pressed]="isSkillActive(item.name)"
+                (click)="onSelectSkill(item.name)"
               >
-                {{ item.projectCount }}
-              </span>
-            </button>
+                <span class="core-skill-btn__name">{{ item.name }}</span>
+                <span
+                  class="core-skill-btn__badge tabular-nums"
+                  [attr.aria-label]="item.projectCount + ' archived projects'"
+                >
+                  {{ item.projectCount }}
+                </span>
+              </button>
+            } @else {
+              <span class="arch-chip core-skill-static">{{ item.name }}</span>
+            }
           }
         </div>
       </article>

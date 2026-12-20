@@ -1,4 +1,4 @@
-# Huynh Tan Cuong — Portfolio
+# Cuong Tan Huynh — Portfolio
 
 Personal developer portfolio built with **Angular 20** (standalone components, Signals, `ChangeDetectionStrategy.OnPush`, lazy-loaded routes) and designed as a dual-theme **Kinetic Architectural Monograph** (`Obsidian Foundry` dark / `Swiss Archival Vellum` light).
 

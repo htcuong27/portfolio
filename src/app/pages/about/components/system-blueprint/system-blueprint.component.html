@@ -5,8 +5,13 @@
   [attr.aria-labelledby]="tabId()"
 >
   <header class="blueprint-header">
-    <div>
-      <h3 class="blueprint-title">{{ system().title }}</h3>
+    <div class="blueprint-heading">
+      <div class="blueprint-title-row">
+        <h3 class="blueprint-title">{{ system().title }}</h3>
+        @if (system().domain) {
+          <span class="arch-chip arch-chip--mono">{{ system().domain }}</span>
+        }
+      </div>
       <p class="blueprint-provenance font-mono tabular-nums">
         <span class="prov-company">{{ system().company }}</span>
         <span aria-hidden="true">·</span>
@@ -14,6 +19,9 @@
         <span aria-hidden="true">·</span>
         <span>{{ system().period }}</span>
       </p>
+      @if (system().summary) {
+        <p class="blueprint-summary">{{ system().summary }}</p>
+      }
     </div>
 
     <a

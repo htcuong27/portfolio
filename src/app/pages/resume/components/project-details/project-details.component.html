@@ -7,7 +7,11 @@
     <div class="spec-card__top">
       <div class="spec-card__identity">
         <h4 class="spec-card__title">{{ project().title }}</h4>
-        <span class="arch-chip">{{ company() }}</span>
+        @if (project().domain) {
+          <span class="arch-chip">{{ project().domain }}</span>
+        } @else {
+          <span class="arch-chip">{{ company() }}</span>
+        }
         @if (highlighted()) {
           <span class="arch-chip arch-chip--active">Focused System</span>
         }
@@ -40,6 +44,10 @@
         </svg>
       </button>
     </div>
+
+    @if (project().summary) {
+      <p class="spec-card__summary">{{ project().summary }}</p>
+    }
 
     @if (project().techs.length > 0) {
       <div class="spec-card__techs" role="group" [attr.aria-label]="project().title + ' technology stack'">

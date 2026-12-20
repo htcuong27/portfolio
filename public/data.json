@@ -5,6 +5,7 @@
     "avatar": "./images/my-avatar.webp",
     "phone": "0968453367",
     "email": "ht.cuong2501@gmail.com",
+    "web3formsAccessKey": "4878e24b-3fda-4c5b-a490-7a8cee165ea0",
     "location": "Ho Chi Minh City, Vietnam",
     "locationUrl": "",
     "socialLinks": [
@@ -58,7 +59,13 @@
             "Developed the Angular Admin Dashboard and customer-facing Checkout Counter",
             "Implemented scheduled batch processing and integrated external payment and trading services"
           ],
-          "techs": ["Angular", "TypeScript", "RxJS", ".NET", "SQL Server"],
+          "techs": [
+            "Angular",
+            "TypeScript",
+            "RxJS",
+            ".NET",
+            "SQL Server"
+          ],
           "achievements": [
             "Delivered end-to-end financial transaction and payment flows across frontend and backend",
             "Established reusable Angular UI modules and clean .NET service layers for cross-system integration",
@@ -74,7 +81,13 @@
             "Developed full-stack modules for order management, invoicing, inventory tracking, promotions, and member loyalty programs",
             "Diagnosed and resolved production defects across high-volume retail and data-integration workflows"
           ],
-          "techs": ["Angular", "TypeScript", "RxJS", ".NET", "SQL Server"],
+          "techs": [
+            "Angular",
+            "TypeScript",
+            "RxJS",
+            ".NET",
+            "SQL Server"
+          ],
           "achievements": [
             "Delivered core commerce features for a high-scale retail operations platform",
             "Strengthened large-scale data processing and backend integration reliability"
@@ -89,7 +102,13 @@
             "Built frontend and backend features to manage merchants, configurable modules, and system messages",
             "Designed and implemented .NET backend APIs and SQL Server queries supporting merchant operations"
           ],
-          "techs": ["Angular", "TypeScript", "RxJS", ".NET", "SQL Server"],
+          "techs": [
+            "Angular",
+            "TypeScript",
+            "RxJS",
+            ".NET",
+            "SQL Server"
+          ],
           "achievements": [
             "Owned full-stack delivery of key merchant management workflows across Angular and .NET",
             "Implemented backend Excel export functionality to streamline operational reporting",
@@ -106,7 +125,13 @@
             "Enforced role-based access control restricting eye-exam image uploads to authenticated users while allowing public preview of basic details",
             "Built structured data-entry forms and categorized client-submitted eye examination imagery"
           ],
-          "techs": ["Angular", "TypeScript", "RxJS", "Tailwind", "Nebular"],
+          "techs": [
+            "Angular",
+            "TypeScript",
+            "RxJS",
+            "Tailwind",
+            "Nebular"
+          ],
           "achievements": [
             "Delivered the complete QR-authenticated eye examination submission and categorization workflow under tight timelines",
             "Ensured accurate validation and structured organization of clinical form and image submissions"
@@ -121,7 +146,14 @@
             "Built an admin template builder page to streamline backend content management",
             "Investigated and resolved critical defects to improve application stability"
           ],
-          "techs": ["Angular", "TypeScript", "GrapeJS", "RxJS", "Nebular", "Tailwind"],
+          "techs": [
+            "Angular",
+            "TypeScript",
+            "GrapeJS",
+            "RxJS",
+            "Nebular",
+            "Tailwind"
+          ],
           "achievements": [
             "Integrated GrapeJS to deliver a visual HTML template editor for non-technical administrators",
             "Reduced template management friction and stabilized core messaging flows"
@@ -134,7 +166,11 @@
           "responsibilities": [
             "Hardened web application security by mitigating XSS vulnerabilities using cryptographic Nonces and strict Content Security Policy (CSP) headers"
           ],
-          "techs": ["Angular", "CSS", "JavaScript"],
+          "techs": [
+            "Angular",
+            "CSS",
+            "JavaScript"
+          ],
           "achievements": [
             "Enforced strict CSP and Nonce compliance across the Angular frontend without disrupting application behavior"
           ]

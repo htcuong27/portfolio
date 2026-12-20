@@ -4,6 +4,7 @@ export interface PersonalInfo {
   avatar: string;
   phone: string;
   email: string;
+  web3formsAccessKey?: string;
   birthday?: string;
   location: string;
   socialLinks: SocialLink[];

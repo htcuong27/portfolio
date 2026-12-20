@@ -4,7 +4,7 @@
       Message <span class="editorial-italic">Composer</span>
     </h2>
     <p class="composer-head__note">
-      Prepare a structured role or project brief below. Validating your draft formats an instant mailto link for {{ recipientEmail() }} alongside a one-click clipboard copy.
+      Send a role brief, freelance inquiry, or project invitation directly to {{ recipientEmail() }}, with instant mailto and clipboard fallback.
     </p>
   </header>
 
@@ -19,6 +19,14 @@
         class="dispatch-form"
         novalidate
       >
+        <input
+          type="checkbox"
+          formControlName="botcheck"
+          class="visually-hidden"
+          tabindex="-1"
+          autocomplete="off"
+          aria-hidden="true"
+        />
         <div class="field-row">
           <div class="field-group">
             <label class="field-label" for="contact-full-name">
@@ -134,9 +142,47 @@
           }
         </div>
 
+        @if (web3formsAccessKey()) {
+          <div class="field-group captcha-group">
+            <div #hcaptchaHost class="hcaptcha-host"></div>
+            @if (captchaError()) {
+              <p class="field-error" role="alert">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                  <circle cx="8" cy="8" r="6.25" />
+                  <path d="M8 5V8.5M8 11H8.01" />
+                </svg>
+                <span>Please complete the hCaptcha verification before sending.</span>
+              </p>
+            }
+            @if (captchaLoadError()) {
+              <p class="field-error" role="alert">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                  <circle cx="8" cy="8" r="6.25" />
+                  <path d="M8 5V8.5M8 11H8.01" />
+                </svg>
+                <span>Could not load hCaptcha. Check your connection or disable ad blockers, then retry.</span>
+              </p>
+            }
+          </div>
+        }
+
         <div class="form-actions">
-          <button type="submit" class="arch-btn arch-btn--primary submit-btn">
-            <span>{{ dispatchedPayload() ? 'Update Prepared Message' : 'Prepare Message' }}</span>
+          <button
+            type="submit"
+            class="arch-btn arch-btn--primary submit-btn"
+            [disabled]="isSubmitting()"
+          >
+            <span>
+              @if (isSubmitting()) {
+                Sending Message...
+              } @else if (sendStatus() === 'sent') {
+                Send Another Copy
+              } @else if (dispatchedPayload()) {
+                Update &amp; Send Message
+              } @else {
+                Send Message
+              }
+            </span>
             <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3 8H13M9 4L13 8L9 12" />
             </svg>
@@ -145,30 +191,64 @@
       </form>
 
       @if (dispatchedPayload(); as ready) {
-        <div class="dispatch-ready" role="status" aria-live="polite">
-          <h3 class="dispatch-ready__title">Message Ready to Send</h3>
-          <p class="dispatch-ready__desc">
-            Your formatted brief ({{ ready.subject }}) is ready. Launch your email client pre-populated with this message or copy the formatted brief to paste anywhere.
-          </p>
-          <div class="dispatch-ready__actions">
-            <a [href]="ready.mailtoUrl" class="arch-btn arch-btn--primary ready-action-primary">
-              Launch in Email Client
-            </a>
-            <button
-              type="button"
-              class="arch-btn arch-btn--ghost ready-action-secondary"
-              (click)="copyFormattedBrief()"
-            >
-              {{ briefCopied() ? 'Copied Formatted Brief' : 'Copy Formatted Brief' }}
-            </button>
-            <button
-              type="button"
-              class="arch-btn arch-btn--ghost ready-action-secondary"
-              (click)="resetComposer()"
-            >
-              Reset
-            </button>
-          </div>
+        <div
+          class="dispatch-ready"
+          [class.dispatch-ready--error]="sendStatus() === 'error'"
+          role="status"
+          aria-live="polite"
+        >
+          @if (sendStatus() === 'sent') {
+            <h3 class="dispatch-ready__title">Message Delivered</h3>
+            <p class="dispatch-ready__desc">
+              Your brief ({{ ready.subject }}) has been sent directly to {{ recipientEmail() }}. I'll reply to your email as soon as possible.
+            </p>
+            <div class="dispatch-ready__actions">
+              <button
+                type="button"
+                class="arch-btn arch-btn--ghost ready-action-secondary"
+                (click)="copyFormattedBrief()"
+              >
+                {{ briefCopied() ? 'Copied Formatted Brief' : 'Copy Sent Brief' }}
+              </button>
+              <button
+                type="button"
+                class="arch-btn arch-btn--ghost ready-action-secondary"
+                (click)="resetComposer()"
+              >
+                Compose New
+              </button>
+            </div>
+          } @else {
+            <h3 class="dispatch-ready__title">
+              {{ sendStatus() === 'error' ? 'Direct Delivery Unavailable' : 'Message Ready to Send' }}
+            </h3>
+            <p class="dispatch-ready__desc">
+              @if (sendStatus() === 'error') {
+                {{ sendErrorMessage() }}
+              } @else {
+                Direct email delivery is not configured yet. Launch your email client pre-populated with ({{ ready.subject }}) or copy the formatted brief to paste anywhere.
+              }
+            </p>
+            <div class="dispatch-ready__actions">
+              <a [href]="ready.mailtoUrl" class="arch-btn arch-btn--primary ready-action-primary">
+                Launch in Email Client
+              </a>
+              <button
+                type="button"
+                class="arch-btn arch-btn--ghost ready-action-secondary"
+                (click)="copyFormattedBrief()"
+              >
+                {{ briefCopied() ? 'Copied Formatted Brief' : 'Copy Formatted Brief' }}
+              </button>
+              <button
+                type="button"
+                class="arch-btn arch-btn--ghost ready-action-secondary"
+                (click)="resetComposer()"
+              >
+                Reset
+              </button>
+            </div>
+          }
         </div>
       }
     </div>

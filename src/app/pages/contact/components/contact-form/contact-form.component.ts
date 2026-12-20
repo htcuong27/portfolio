@@ -1,22 +1,59 @@
 import { DOCUMENT } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
+  effect,
+  ElementRef,
   inject,
+  NgZone,
   signal,
+  viewChild,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   NonNullableFormBuilder,
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
+import { finalize } from 'rxjs';
 import { DataService } from '../../../../shared/services/data.service';
+import { ThemeService } from '../../../../shared/services/theme.service';
 import { DispatchPreviewComponent } from '../dispatch-preview/dispatch-preview.component';
 
 type ValidatedField = 'fullName' | 'email' | 'message';
+export type SendStatus = 'idle' | 'sent' | 'fallback' | 'error';
+
+interface Web3FormsResponse {
+  success: boolean;
+  message?: string;
+}
+
+interface HCaptchaRenderOptions {
+  sitekey: string;
+  theme?: 'light' | 'dark';
+  callback?: (token: string) => void;
+  'expired-callback'?: () => void;
+  'error-callback'?: () => void;
+}
+
+interface HCaptchaApi {
+  render(container: HTMLElement, options: HCaptchaRenderOptions): string | number;
+  reset(widgetId?: string | number): void;
+  remove(widgetId?: string | number): void;
+}
+
+type WindowWithHCaptcha = Window & {
+  hcaptcha?: HCaptchaApi;
+};
+
+const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+const WEB3FORMS_HCAPTCHA_SITEKEY = '50b2fe65-b00b-4b9e-ad62-3ba471098be2';
+const HCAPTCHA_SCRIPT_ID = 'web3forms-hcaptcha-script';
+const HCAPTCHA_SCRIPT_SRC =
+  'https://js.hcaptcha.com/1/api.js?render=explicit&recaptchacompat=off';
 
 export interface DispatchedPayload {
   readonly subject: string;
@@ -46,12 +83,18 @@ const FIELD_LABELS: Record<ValidatedField, string> = {
 })
 export class ContactFormComponent {
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly http = inject(HttpClient);
   private readonly dataService = inject(DataService);
+  private readonly themeService = inject(ThemeService);
+  private readonly ngZone = inject(NgZone);
   private readonly doc = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
 
   private copyTimer: ReturnType<typeof setTimeout> | null = null;
   private announceTimer: ReturnType<typeof setTimeout> | null = null;
+  private hcaptchaWidgetId: string | number | null = null;
+
+  readonly hcaptchaHost = viewChild<ElementRef<HTMLElement>>('hcaptchaHost');
 
   readonly scopes = [
     'Full-Time Engineering Role',
@@ -65,6 +108,7 @@ export class ContactFormComponent {
     email: ['', [Validators.required, Validators.email]],
     topic: ['Full-Time Engineering Role'],
     message: ['', [Validators.required, Validators.minLength(10)]],
+    botcheck: [false],
   });
 
   readonly formValues = toSignal(this.contactForm.valueChanges, {
@@ -82,6 +126,9 @@ export class ContactFormComponent {
   readonly recipientEmail = computed(
     () => this.personalInfo().email || 'ht.cuong2501@gmail.com',
   );
+  readonly web3formsAccessKey = computed(
+    () => (this.personalInfo().web3formsAccessKey ?? '').trim(),
+  );
 
   readonly messageLength = computed(
     () => (this.formValues().message ?? '').length,
@@ -89,11 +136,29 @@ export class ContactFormComponent {
   readonly isFormValid = computed(() => this.formStatus() === 'VALID');
 
   readonly submitAttempted = signal(false);
+  readonly isSubmitting = signal(false);
+  readonly sendStatus = signal<SendStatus>('idle');
+  readonly sendErrorMessage = signal('');
+  readonly captchaToken = signal('');
+  readonly captchaError = signal(false);
+  readonly captchaLoadError = signal(false);
   readonly dispatchedPayload = signal<DispatchedPayload | null>(null);
   readonly briefCopied = signal(false);
   readonly liveAnnouncement = signal('');
 
   constructor() {
+    effect(() => {
+      const host = this.hcaptchaHost()?.nativeElement;
+      const accessKey = this.web3formsAccessKey();
+      const theme = this.themeService.theme();
+
+      if (!host || !accessKey) {
+        return;
+      }
+
+      void this.mountHCaptcha(host, theme);
+    });
+
     this.destroyRef.onDestroy(() => {
       if (this.copyTimer !== null) {
         clearTimeout(this.copyTimer);
@@ -101,6 +166,7 @@ export class ContactFormComponent {
       if (this.announceTimer !== null) {
         clearTimeout(this.announceTimer);
       }
+      this.removeHCaptchaWidget();
     });
   }
 
@@ -159,6 +225,11 @@ export class ContactFormComponent {
     }
 
     const raw = this.contactForm.getRawValue();
+    if (raw.botcheck) {
+      this.resetComposer();
+      return;
+    }
+
     const cleanName = raw.fullName.trim();
     const cleanEmail = raw.email.trim();
     const cleanTopic = raw.topic.trim() || 'General Inquiry';
@@ -186,13 +257,90 @@ export class ContactFormComponent {
     ].join('\n');
 
     const mailtoUrl = `mailto:${this.recipientEmail()}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(mailBody)}`;
-
-    this.dispatchedPayload.set({
+    const payload: DispatchedPayload = {
       subject,
       formattedBrief,
       mailtoUrl,
-    });
+    };
+
     this.briefCopied.set(false);
+    this.sendErrorMessage.set('');
+
+    const accessKey = this.web3formsAccessKey();
+    if (!accessKey) {
+      this.dispatchedPayload.set(payload);
+      this.sendStatus.set('fallback');
+      this.scheduleAnnouncement(
+        'Message formatted. Use the email client button or copy the brief to send.',
+      );
+      return;
+    }
+
+    const hcaptchaResponse = this.captchaToken();
+    if (!hcaptchaResponse) {
+      this.captchaError.set(true);
+      this.scheduleAnnouncement(
+        'Please complete the hCaptcha verification before sending.',
+      );
+      return;
+    }
+
+    if (this.isSubmitting()) {
+      return;
+    }
+
+    this.captchaError.set(false);
+    this.isSubmitting.set(true);
+    this.http
+      .post<Web3FormsResponse>(WEB3FORMS_ENDPOINT, {
+        access_key: accessKey,
+        name: cleanName,
+        email: cleanEmail,
+        replyto: cleanEmail,
+        subject,
+        from_name: `${cleanName} (Portfolio Contact)`,
+        topic: cleanTopic,
+        message: cleanMessage,
+        'h-captcha-response': hcaptchaResponse,
+        botcheck: false,
+      })
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => {
+          this.isSubmitting.set(false);
+          this.resetHCaptchaWidget();
+        }),
+      )
+      .subscribe({
+        next: (response) => {
+          this.dispatchedPayload.set(payload);
+          if (response?.success) {
+            this.sendStatus.set('sent');
+            this.scheduleAnnouncement(
+              `Message delivered directly to ${this.recipientEmail()}.`,
+            );
+          } else {
+            this.sendStatus.set('error');
+            this.sendErrorMessage.set(
+              response?.message ||
+                'Direct email service returned an unexpected response.',
+            );
+            this.scheduleAnnouncement(
+              'Direct email delivery failed. Fallback mailto and copy options are ready.',
+            );
+          }
+        },
+        error: () => {
+          this.dispatchedPayload.set(payload);
+          this.sendStatus.set('error');
+          this.sendErrorMessage.set(
+            'Could not reach the email delivery service. You can still send via your email client or copy the brief below.',
+          );
+          this.scheduleAnnouncement(
+            'Direct email delivery failed. Fallback mailto and copy options are ready.',
+          );
+        },
+      });
   }
 
   async copyFormattedBrief(): Promise<void> {
@@ -223,11 +371,118 @@ export class ContactFormComponent {
       email: '',
       topic: 'Full-Time Engineering Role',
       message: '',
+      botcheck: false,
     });
     this.submitAttempted.set(false);
+    this.isSubmitting.set(false);
+    this.sendStatus.set('idle');
+    this.sendErrorMessage.set('');
+    this.captchaError.set(false);
     this.dispatchedPayload.set(null);
     this.briefCopied.set(false);
     this.liveAnnouncement.set('');
+    this.resetHCaptchaWidget();
+  }
+
+  private async mountHCaptcha(
+    host: HTMLElement,
+    theme: 'light' | 'dark',
+  ): Promise<void> {
+    try {
+      const api = await this.loadHCaptchaApi();
+      this.captchaLoadError.set(false);
+      this.removeHCaptchaWidget();
+      host.replaceChildren();
+      this.captchaToken.set('');
+
+      this.hcaptchaWidgetId = api.render(host, {
+        sitekey: WEB3FORMS_HCAPTCHA_SITEKEY,
+        theme,
+        callback: (token: string) => {
+          this.ngZone.run(() => {
+            this.captchaToken.set(token);
+            this.captchaError.set(false);
+          });
+        },
+        'expired-callback': () => {
+          this.ngZone.run(() => {
+            this.captchaToken.set('');
+          });
+        },
+        'error-callback': () => {
+          this.ngZone.run(() => {
+            this.captchaToken.set('');
+            this.captchaLoadError.set(true);
+          });
+        },
+      });
+    } catch {
+      this.captchaLoadError.set(true);
+    }
+  }
+
+  private loadHCaptchaApi(): Promise<HCaptchaApi> {
+    const win = this.doc.defaultView as WindowWithHCaptcha | null;
+    if (!win) {
+      return Promise.reject(new Error('Window unavailable'));
+    }
+    if (win.hcaptcha) {
+      return Promise.resolve(win.hcaptcha);
+    }
+
+    return new Promise<HCaptchaApi>((resolve, reject) => {
+      const existing = this.doc.getElementById(
+        HCAPTCHA_SCRIPT_ID,
+      ) as HTMLScriptElement | null;
+
+      const onLoad = () => {
+        if (win.hcaptcha) {
+          resolve(win.hcaptcha);
+        } else {
+          reject(new Error('hCaptcha API unavailable after script load'));
+        }
+      };
+      const onError = () => reject(new Error('Failed to load hCaptcha script'));
+
+      if (existing) {
+        existing.addEventListener('load', onLoad, { once: true });
+        existing.addEventListener('error', onError, { once: true });
+        return;
+      }
+
+      const script = this.doc.createElement('script');
+      script.id = HCAPTCHA_SCRIPT_ID;
+      script.src = HCAPTCHA_SCRIPT_SRC;
+      script.async = true;
+      script.defer = true;
+      script.addEventListener('load', onLoad, { once: true });
+      script.addEventListener('error', onError, { once: true });
+      this.doc.head.appendChild(script);
+    });
+  }
+
+  private resetHCaptchaWidget(): void {
+    this.captchaToken.set('');
+    const win = this.doc.defaultView as WindowWithHCaptcha | null;
+    if (win?.hcaptcha && this.hcaptchaWidgetId !== null) {
+      try {
+        win.hcaptcha.reset(this.hcaptchaWidgetId);
+      } catch {
+        // Ignore reset errors if widget was already unmounted
+      }
+    }
+  }
+
+  private removeHCaptchaWidget(): void {
+    const win = this.doc.defaultView as WindowWithHCaptcha | null;
+    if (win?.hcaptcha && this.hcaptchaWidgetId !== null) {
+      try {
+        win.hcaptcha.remove(this.hcaptchaWidgetId);
+      } catch {
+        // Ignore remove errors if widget was already unmounted
+      }
+    }
+    this.hcaptchaWidgetId = null;
   }
 
   private focusFirstInvalidField(): void {

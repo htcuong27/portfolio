@@ -123,6 +123,14 @@
   }
 }
 
+.captcha-group {
+  padding-top: var(--space-1);
+}
+
+.hcaptcha-host {
+  min-height: 78px;
+}
+
 .form-actions {
   display: flex;
   justify-content: flex-end;
@@ -132,6 +140,11 @@
 .submit-btn {
   min-height: 48px;
   padding-inline: var(--space-5);
+
+  &:disabled {
+    opacity: 0.65;
+    cursor: wait;
+  }
 }
 
 .dispatch-ready {
@@ -142,6 +155,11 @@
   border-radius: var(--radius-md);
   border: 1px solid var(--status-success);
   background: var(--status-success-soft);
+}
+
+.dispatch-ready--error {
+  border-color: var(--status-error);
+  background: var(--status-error-soft);
 }
 
 .dispatch-ready__desc {

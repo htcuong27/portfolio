@@ -1,11 +1,7 @@
 import { Portfolio } from '../../shared/models/portfolio.model';
 
-/**
- * SHA-256 hash of the Studio Save PIN (default PIN: "2501").
- * To change the PIN, replace this hash with the SHA-256 hex digest of your new PIN.
- */
 const STUDIO_PIN_SHA256 =
-  'dafff407d7450f62b0dd0c413f9f0745d70071b8ba4d731d093804be0502184e';
+  'abf6c4227a94db45b60b02f1e54c5b82f00e5932ed31b7f42b504665ca3dd21f';
 
 const GITHUB_SYNC_KEY = 'htc-gh-sync-v1';
 

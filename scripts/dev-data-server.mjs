@@ -8,10 +8,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_JSON_PATH = path.resolve(__dirname, '../public/data.json');
 const PORT = Number(process.env.STUDIO_API_PORT || 4310);
 
-/** SHA-256 of Studio PIN (default: "2501"). */
 const STUDIO_PIN_SHA256 =
   process.env.STUDIO_PIN_SHA256 ||
-  'dafff407d7450f62b0dd0c413f9f0745d70071b8ba4d731d093804be0502184e';
+  'abf6c4227a94db45b60b02f1e54c5b82f00e5932ed31b7f42b504665ca3dd21f';
 
 function sha256(value) {
   return createHash('sha256').update(String(value).trim()).digest('hex');

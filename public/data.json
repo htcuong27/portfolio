@@ -164,7 +164,8 @@
           "domain": "Web Security",
           "summary": "Frontend security hardening initiative mitigating cross-site scripting (XSS) risks.",
           "responsibilities": [
-            "Hardened web application security by mitigating XSS vulnerabilities using cryptographic Nonces and strict Content Security Policy (CSP) headers"
+            "Hardened web application security by mitigating XSS vulnerabilities using cryptographic Nonces and strict Content Security Policy (CSP) headers",
+            "Enforced strict CSP and Nonce compliance across the Angular frontend without disrupting application behavior"
           ],
           "techs": [
             "Angular",
@@ -243,7 +244,9 @@
           "domain": "Enterprise Portal",
           "summary": "Self-service enterprise management application built with Angular and NgRx.",
           "responsibilities": [
-            "Developed self-service management workflows and state-driven UI views in Angular and NgRx"
+            "Developed self-service management workflows and state-driven UI views in Angular and NgRx",
+            "Implemented predictable NgRx state management and reactive RxJS data flows for management modules",
+            "Partnered closely with UI/UX designers to translate design specifications into accessible components"
           ],
           "techs": [
             "Angular",
